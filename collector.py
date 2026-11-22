@@ -292,7 +292,8 @@ def main():
         return
 
     start, end = dt.date.fromisoformat(cfg["start_date"]), dt.date.fromisoformat(cfg["end_date"])
-    if start <= now.date() <= end:
+    extra = {dt.date.fromisoformat(d) for d in cfg.get("extra_dates", [])}  # 기간 밖에 따로 받는 날
+    if start <= now.date() <= end or now.date() in extra:
         run(due_calls(cfg, now), cfg, env, now)
         if now.minute == 5:  # 매시 5분에 시범 사이트 데이터 갱신
             try:

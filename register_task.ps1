@@ -10,7 +10,8 @@ $script = Join-Path $PSScriptRoot 'collector.py'
 $cfg = Get-Content (Join-Path $PSScriptRoot 'collect_config.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 
 $start = (Get-Date).Date.AddHours((Get-Date).Hour).AddMinutes((Get-Date).Minute + 1)  # 다음 정각 분
-$end = [datetime]::Parse($cfg.end_date).AddDays(1)
+$last = @($cfg.end_date) + @($cfg.extra_dates | Where-Object { $_ }) | ForEach-Object { [datetime]::Parse($_) } | Sort-Object | Select-Object -Last 1
+$end = $last.AddDays(1)   # extra_dates(기간 밖에 따로 받는 날)가 있으면 그날까지
 
 $action = New-ScheduledTaskAction -Execute $pyw -Argument "`"$script`" --tick" -WorkingDirectory $PSScriptRoot
 $trigger = New-ScheduledTaskTrigger -Once -At $start -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration ($end - $start)

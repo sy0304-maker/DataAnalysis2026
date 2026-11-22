@@ -180,7 +180,8 @@ def weather():
     key = load_env().get("DATA_GO_KR_KEY", "").strip()
     cfg = json.loads((ROOT / "collect_config.json").read_text(encoding="utf-8"))
     start = dt.date.fromisoformat(cfg["start_date"])
-    end = min(dt.date.fromisoformat(cfg["end_date"]), dt.date.today() - dt.timedelta(days=1))
+    last = max([cfg["end_date"], *cfg.get("extra_dates", [])])
+    end = min(dt.date.fromisoformat(last), dt.date.today() - dt.timedelta(days=1))
     url = ("http://apis.data.go.kr/1360000/AsosHourlyInfoService/getWthrDataList"
            f"?serviceKey={key}&pageNo=1&numOfRows=999&dataType=JSON&dataCd=ASOS&dateCd=HR"
            f"&startDt={start:%Y%m%d}&startHh=00&endDt={end:%Y%m%d}&endHh=23&stnIds=108")
