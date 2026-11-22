@@ -80,7 +80,7 @@ powershell -ExecutionPolicy Bypass -File .\test_realtime.ps1
 - Python 3.14 (Windows installer 64-bit), 설치 시 **Add python.exe to PATH** 체크
 - 사용할 패키지: `requests`, `pandas`, `python-dotenv`
 
-### 실시간 수집 (2026-11-16 ~ 11-24, 추가 11-28 토)
+### 실시간 수집 (2026-11-16 ~ 11-24, 추가 11-28~29 주말)
 `collect_config.json`에 수집 계획을 적고, `collector.py`가 1분마다 실행되면서 해당 시각에 맞는 작업만 호출합니다. 결과는 `data/<api>/<날짜>.jsonl.gz`(원본 필드 + 수집 시각)에 쌓이고, `data/`는 커밋하지 않습니다.
 ```
 py collector.py --plan     # 하루 예상 호출 수 (지하철 평일 836 / 주말 590, 버스 평일 757 / 주말 230)
@@ -149,7 +149,7 @@ powershell -ExecutionPolicy Bypass -File .\register_task.ps1   # 작업 스케�
 - [x] 7일 수집기 작성 (`collector.py`, `collect_config.json`, `register_task.ps1`)
 - [x] 실제 키로 시범 호출해서 결과 확인
 - [x] 범위 확정: 서울 지하철 1~9호선·경의중앙선 + 서울 버스 (인천·경기 버스 제외)
-- [x] 실시간 데이터 자동 수집 (작업 스케줄러, 11/16~11/24 + 11/28)
+- [x] 실시간 데이터 자동 수집 (작업 스케줄러, 11/16~11/24 + 11/28~29)
 - [x] 시범 사이트 (`web/index.html`, `build_site.py`)
 - [x] 서울 일반 인증키
 - [x] 공공데이터포털 키(서울 버스) 발급
