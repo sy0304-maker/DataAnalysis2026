@@ -122,6 +122,28 @@ th { color: var(--ink-3); font-weight: 600; font-size: 12px; }
 .timeline li.on .st { color: var(--navy); }
 .timeline .what { display: block; color: var(--ink-2); font-size: 14px; }
 
+/* ---------- 체감 시간 경로 비교 ---------- */
+.callout { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
+.callout b { color: var(--ink); }
+.rt { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+.rt:first-child { border-top: 0; }
+.rt .rk { width: 26px; height: 26px; border-radius: 50%; background: var(--soft); color: var(--ink-2); font-weight: 700; display: grid; place-items: center; font-size: 13px; }
+.rt.best .rk { background: var(--ink); color: #fff; }
+.rt .nm { font-weight: 700; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+.rt .nm .tag { font-size: 11px; font-weight: 700; border: 1px solid var(--ink-3); color: var(--ink-2); border-radius: 999px; padding: 0 7px; }
+.rt .bar { grid-column: 2; display: flex; gap: 2px; height: 14px; }
+.rt .bar i { display: block; height: 100%; min-width: 2px; }
+.rt .bar i:first-child { border-radius: 4px 0 0 4px; }
+.rt .bar i:last-child { border-radius: 0 4px 4px 0; }
+.rt .meta { grid-column: 2; font-size: 12px; color: var(--ink-3); }
+.rt .score { grid-column: 3; grid-row: 1 / span 3; text-align: right; white-space: nowrap; }
+.rt .score b { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.rt .score small { font-size: 13px; color: var(--ink-2); margin-left: 2px; }
+.rt .score div { font-size: 12px; color: var(--ink-3); }
+#fat .seg { flex-wrap: wrap; }
+#fat .seg button { white-space: nowrap; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+
 footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
 
 @media (max-width: 760px) {
@@ -135,6 +157,9 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   section { margin-top: 56px; }
   .card { padding: 16px; }
   .topbar .badges { display: none; }
+  .rt { grid-template-columns: 28px minmax(0, 1fr); }
+  .rt .score { grid-column: 2; grid-row: auto; text-align: left; }
+  .rt .score div { display: inline; margin-left: 6px; }
 }
 </style>
 </head>
@@ -154,8 +179,30 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
     <div class="tiles top" id="topTiles"></div>
   </header>
 
+  <section id="fat">
+    <div class="sec-head"><span class="sec-no">1</span><h2>덜 힘든 길 고르기 · 체감 시간</h2></div>
+    <p class="desc">같은 출발·도착이라도 혼잡, 기다림, 갈아타기, 늦을 위험이 다릅니다. 실제로 걸린 시간에 이런 '힘듦'을 가중치로 더한 <b>체감 시간</b>으로 경로를 줄 세웁니다. 지도 앱은 시간표 기준으로 가장 빠른 경로를 고릅니다.</p>
+    <div class="presets" id="fatCases"></div>
+    <div class="card">
+      <div class="controls">
+        <div class="seg" id="fatSlots" role="group" aria-label="시간대"></div>
+        <div class="seg" id="fatPref" role="group" aria-label="나의 선호">
+          <button data-v="base" aria-pressed="true">기본</button><button data-v="seat">앉아 가고 싶어요</button><button data-v="walk">덜 갈아타고 싶어요</button><button data-v="ontime">꼭 제시간에</button>
+        </div>
+      </div>
+      <div class="callout" id="fatCallout"></div>
+      <div id="fatRoutes"></div>
+      <div class="legend" id="fatLegend"></div>
+      <details><summary>계산 방법 · 숫자로 보기</summary>
+        <p>체감 시간 = 차내 시간 × 혼잡 가중치 + 평균 대기 × 2 + 환승 보행 × 2 + 환승 1번당 5분 + 늦을 위험(10번 중 1번 걸리는 시간 − 보통 시간) × 1</p>
+        <p>차내 시간은 수집한 열차의 실제 소요 시간 중앙값, 대기는 시간표상 배차 간격으로 '아무 때나 역에 왔을 때'의 평균, 혼잡은 서울교통공사 칸 혼잡도(30분 단위)를 구간 평균한 값입니다. 혼잡도 34%면 좌석이 다 차고 100%면 정원입니다. 가중치는 영국 연구(Wardman & Whelan 2011)와 교통 평가 관행을 따른 시작값이고, 설문으로 다시 맞출 예정입니다. 선호를 고르면 해당 가중치가 커집니다.</p>
+        <div id="fatTable"></div>
+      </details>
+    </div>
+  </section>
+
   <section id="od">
-    <div class="sec-head"><span class="sec-no">1</span><h2>구간 실제 소요 시간</h2></div>
+    <div class="sec-head"><span class="sec-no">2</span><h2>구간 실제 소요 시간</h2></div>
     <p class="desc">같은 열차가 출발역과 도착역을 지난 시각의 차이입니다. 앱은 시간표 기준 숫자 하나만 보여주지만, 실제로는 출발 시각과 열차 종류에 따라 퍼져 있습니다.</p>
     <div class="presets" id="odPresets"></div>
     <div class="card">
@@ -176,7 +223,7 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   </section>
 
   <section id="late">
-    <div class="sec-head"><span class="sec-no">2</span><h2>시간표(앱)보다 얼마나 늦나</h2></div>
+    <div class="sec-head"><span class="sec-no">3</span><h2>시간표(앱)보다 얼마나 늦나</h2></div>
     <p class="desc">지도 앱의 지하철 시간은 공식 시간표를 바탕으로 합니다. 같은 열차번호의 시간표 도착 시각과 실제로 역에 들어온 시각을 맞춰 봤습니다. 실제 시각은 열차가 역에 진입한 순간이라 시간표보다 수십 초 일찍 잡힐 수 있습니다.</p>
     <div class="card">
       <div class="presets" id="lateStations" style="margin:0 0 12px"></div>
@@ -191,7 +238,7 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   </section>
 
   <section id="hw">
-    <div class="sec-head"><span class="sec-no">3</span><h2>배차 간격</h2></div>
+    <div class="sec-head"><span class="sec-no">4</span><h2>배차 간격</h2></div>
     <p class="desc">한 역에 같은 방향 열차가 실제로 몇 분 간격으로 왔는지입니다. 점 하나가 '앞 열차와 다음 열차 사이' 한 번입니다. 수집이 끊긴 구간은 간격이 부풀려 보이므로 뺐습니다.</p>
     <div class="card">
       <div class="controls">
@@ -205,7 +252,7 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   </section>
 
   <section id="pred">
-    <div class="sec-head"><span class="sec-no">4</span><h2>도착 안내는 얼마나 맞나</h2></div>
+    <div class="sec-head"><span class="sec-no">5</span><h2>도착 안내는 얼마나 맞나</h2></div>
     <p class="desc">전광판·앱의 도착 안내를 그 열차가 실제로 도착한 시각과 맞춰 봤습니다. 서울교통공사 구간은 "N분 후", 코레일 구간(동암 등)은 "N번째 전역"으로만 안내됩니다.</p>
     <div class="grid2">
       <div class="card">
@@ -233,21 +280,22 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   </section>
 
   <section id="health">
-    <div class="sec-head"><span class="sec-no">5</span><h2>수집 현황</h2></div>
+    <div class="sec-head"><span class="sec-no">6</span><h2>수집 현황</h2></div>
     <p class="desc">날짜·시간별로 성공한 API 호출 수입니다. 빈 칸은 수집 계획이 없거나 노트북이 꺼져 있던 시간입니다.</p>
     <div class="card"><div class="chart" id="healthChart"></div></div>
   </section>
 
   <section id="next">
-    <div class="sec-head"><span class="sec-no">6</span><h2>다음 역: 붙일 데이터</h2></div>
+    <div class="sec-head"><span class="sec-no">7</span><h2>다음 역: 붙일 데이터</h2></div>
     <p class="desc">체감 시간·피로도를 설명할 나머지 변수들입니다.</p>
     <ul class="timeline">
-      <li class="on"><b>지하철 열차 위치·도착 안내</b><span class="st">수집 중</span><span class="what">서울 1~9호선·경의중앙선 전체, 환승역·직장·번화가·공연장역 / 11월 16일 ~ 24일</span></li>
+      <li class="on"><b>지하철 열차 위치·도착 안내</b><span class="st">수집 중</span><span class="what">서울 1~9호선·경의중앙선 전체, 환승역·직장·번화가·공연장역 / 11월 16일 ~ 24일, 28~29일</span></li>
       <li class="on"><b>서울 버스 차량 위치</b><span class="st">수집 중</span><span class="what">같은 노선 안 차량별 구간 시간 편차(기사 편차의 대리 지표), 지하철 환승 연결</span></li>
-      <li class="on"><b>지하철 시간표 = 앱 예상 시간</b><span class="st">반영</span><span class="what">사례 역 20곳 시간표, ①의 '시간표(앱)' 기준선과 ②</span></li>
-      <li><b>날씨</b><span class="st">예정</span><span class="what">기상청 과거 관측자료(ASOS), 수집 끝난 뒤 한 번에 내려받기</span></li>
+      <li class="on"><b>지하철 시간표 = 앱 예상 시간</b><span class="st">반영</span><span class="what">사례 역 20곳 시간표, ②의 '시간표(앱)' 기준선과 ③, ①의 대기 시간</span></li>
+      <li class="on"><b>날씨</b><span class="st">받음</span><span class="what">기상청 시간별 관측(ASOS). 11/23 저녁 약한 비: 지하철 소요 시간은 거의 그대로</span></li>
       <li><b>공연·경기 일정</b><span class="st">예정</span><span class="what">KOPIS·KBL·KOVO, 공연장역 저녁 데이터와 비교</span></li>
-      <li class="on"><b>환승 거리·칸 혼잡도·승하차 인원</b><span class="st">받음</span><span class="what">서울교통공사·서울시 공개 데이터, 체감 피로도 점수의 재료</span></li>
+      <li class="on"><b>환승 거리·칸 혼잡도·승하차 인원</b><span class="st">반영</span><span class="what">서울교통공사·서울시 공개 데이터, ①의 혼잡 가중치와 환승 보행 시간</span></li>
+      <li><b>9호선 혼잡도</b><span class="st">찾는 중</span><span class="what">서울교통공사 자료에 없어 지금은 9호선 구간 혼잡 가중치를 1.0(보통)으로 둠</span></li>
     </ul>
   </section>
 
@@ -655,6 +703,86 @@ function drawHealth() {
   box.querySelector('svg').addEventListener('mouseleave', hideTip);
 }
 
+// ---------- ① 체감 시간 경로 비교 ----------
+const F = D.fatigue || { slots: [], cases: [] };
+const PREF = {
+  base:   { crowd: 1, wait: 2, walk: 2, xfer: 5, risk: 1 },
+  seat:   { crowd: 2.5, wait: 2, walk: 2, xfer: 5, risk: 1 },
+  walk:   { crowd: 1, wait: 2, walk: 3, xfer: 12, risk: 1 },
+  ontime: { crowd: 1, wait: 2, walk: 2, xfer: 5, risk: 3 },
+};
+const PARTS = [
+  ['ride', '차내 시간', '#1f65b4', '실제로 열차 안에 있던 시간(중앙값)'],
+  ['crowd', '혼잡 추가', '#86b1e0', '붐빌수록 같은 시간도 더 힘듦: 차내 시간 × (혼잡 가중치 − 1)'],
+  ['wait', '기다림', '#e8a33d', '아무 때나 역에 왔을 때 평균 대기 × 2'],
+  ['xfer', '갈아타기', '#7a5bb8', '환승 보행 × 2 + 환승 벌점'],
+  ['risk', '늦을 위험', '#b3b9c4', '10번 중 1번 걸리는 시간 − 보통 시간'],
+];
+let fatCase = F.cases[0]?.id, fatSlot = 'wd_am', fatPref = 'base';
+function fatScore(r, v, w) {
+  const sum = a => a.reduce((x, y) => x + y, 0), walk = sum(r.walk);
+  const p = {
+    ride: sum(v.ride),
+    crowd: sum(v.ride.map((x, i) => x * (v.cw[i] - 1) * w.crowd)),
+    wait: sum(v.wait) * w.wait,
+    xfer: walk * w.walk + (r.legs.length - 1) * w.xfer,
+    risk: Math.max(0, v.p90 - v.p50) * w.risk,
+  };
+  p.total = PARTS.reduce((t, [k]) => t + p[k], 0);
+  p.app = sum(v.plan.map((x, i) => x ?? v.ride[i])) + walk;
+  return p;
+}
+function drawFatigue() {
+  const box = $('fatRoutes');
+  if (!F.cases.length) { empty('fatRoutes'); return; }
+  const c = F.cases.find(x => x.id === fatCase) || F.cases[0];
+  $('fatCases').innerHTML = F.cases.map(x => `<button class="preset" data-id="${x.id}" aria-pressed="${x.id === c.id}">${badge(x.routes[0].legs[0].l)}${x.name}</button>`).join('');
+  const slots = F.slots.filter(s => c.routes.some(r => r.slots[s.id]));
+  if (!slots.some(s => s.id === fatSlot)) fatSlot = slots[0]?.id;
+  $('fatSlots').innerHTML = slots.map(s => `<button data-v="${s.id}" aria-pressed="${s.id === fatSlot}">${s.name}</button>`).join('');
+  const w = PREF[fatPref];
+  const rows = c.routes.filter(r => r.slots[fatSlot]).map(r => ({ r, v: r.slots[fatSlot], p: fatScore(r, r.slots[fatSlot], w) }));
+  if (!rows.length) { empty('fatRoutes', '이 시간대는 아직 데이터가 부족해요.'); $('fatCallout').innerHTML = ''; return; }
+  rows.sort((a, b) => a.p.total - b.p.total);
+  const app = [...rows].sort((a, b) => a.p.app - b.p.app)[0], best = rows[0];
+  const max = Math.max(...rows.map(x => x.p.total));
+  const nm = r => r.name;
+  $('fatCallout').innerHTML = app === best
+    ? `덜 힘든 길: <b>${nm(best.r)}</b> (체감 ${f1(best.p.total)}분) · 지도 앱이 고르는 경로(시간표상 가장 빠름)와 같음`
+    : `덜 힘든 길: <b>${nm(best.r)}</b> (체감 ${f1(best.p.total)}분) · 지도 앱 선택: <b>${nm(app.r)}</b> (앱 ${f1(app.p.app)}분) → 체감으로는 ${f1(app.p.total - best.p.total)}분 더 힘듦`;
+  box.innerHTML = rows.map((x, i) => {
+    const legs = x.r.legs.map(l => badge(l.l)).join('<span style="color:var(--ink-3)">›</span>');
+    const tags = (x.r.legs.some(l => l.m === 'exp') ? '<span class="tag">급행만</span>' : '') + (x.r === app.r ? '<span class="tag">지도 앱 선택</span>' : '');
+    const bar = PARTS.map(([k, label, col]) => x.p[k] > 0.05 ? `<i data-k="${k}" style="background:${col};width:${x.p[k] / max * 100}%"></i>` : '').join('');
+    const crowd = x.v.crowd.map((cv, j) => cv == null ? null : `${LINES[x.r.legs[j].l]}호선 ${Math.round(cv)}%`).filter(Boolean);
+    return `<div class="rt${i === 0 ? ' best' : ''}" data-i="${i}">
+      <span class="rk">${i + 1}</span>
+      <div class="nm">${legs}<span>${x.r.name}</span>${tags}</div>
+      <div class="score"><b>${f1(x.p.total)}</b><small>분</small><div>체감 시간</div></div>
+      <div class="bar">${bar}</div>
+      <div class="meta">실제 보통 ${f1(x.v.p50)}분 · 10번 중 1번 ${f1(x.v.p90)}분 · 앱 ${f1(x.p.app)}분 · 혼잡 ${crowd.length ? crowd.join(', ') : '자료 없음'}${x.r.legs.length > 1 ? ` · 환승 ${x.r.walk.map(f1).join('·')}분 걷기` : ''} · 열차 ${x.v.n}대 이상</div>
+    </div>`;
+  }).join('');
+  $('fatLegend').innerHTML = PARTS.map(([, label, col]) => `<span><i class="sw" style="background:${col}"></i>${label}</span>`).join('');
+  box.querySelectorAll('.rt').forEach(el => {
+    const x = rows[el.dataset.i];
+    el.querySelector('.bar').addEventListener('mousemove', ev => {
+      const k = ev.target.dataset?.k; if (!k) return hideTip();
+      const P = PARTS.find(p => p[0] === k);
+      showTip(`<b>${P[1]} ${f1(x.p[k])}분</b><br>${P[3]}`, ev);
+    });
+    el.querySelector('.bar').addEventListener('mouseleave', hideTip);
+  });
+  $('fatTable').innerHTML = `<table><tr><th>경로</th>${PARTS.map(p => `<th>${p[1]}</th>`).join('')}<th>체감</th><th>실제 보통</th><th>앱</th></tr>` +
+    rows.map(x => `<tr><td>${x.r.name}</td>${PARTS.map(([k]) => `<td>${f1(x.p[k])}</td>`).join('')}<td><b>${f1(x.p.total)}</b></td><td>${f1(x.v.p50)}</td><td>${f1(x.p.app)}</td></tr>`).join('') + '</table>';
+}
+$('fatCases').addEventListener('click', e => { const b = e.target.closest('.preset'); if (b) { fatCase = b.dataset.id; drawFatigue(); } });
+$('fatSlots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fatSlot = b.dataset.v; drawFatigue(); } });
+$('fatPref').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; fatPref = b.dataset.v;
+  $('fatPref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawFatigue();
+});
+
 // ---------- 시작 ----------
 let etaSt, nthSt;
 if (lineIds.length) {
@@ -666,7 +794,7 @@ if (lineIds.length) {
 } else { ['odChart', 'hwChart'].forEach(e => empty(e)); }
 stationChips('etaStations', D.eta, s => { etaSt = s; drawEta(s); });
 stationChips('nthStations', D.nth, s => { nthSt = s; drawNth(s); });
-drawAge(); drawHealth(); drawDeco(); drawLate();
+drawAge(); drawHealth(); drawDeco(); drawLate(); drawFatigue();
 
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
   drawDeco(); drawHealth(); drawLate(); drawEta(etaSt); drawNth(nthSt); if (lineIds.length) { drawOD(); drawHW(); }
