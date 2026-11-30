@@ -61,7 +61,7 @@ SLOTS = [
     ("we_day", "주말 낮 13–17시", True, 13, 17),
     ("we_eve", "주말 저녁 17–22시", True, 17, 22.5),
 ]
-MIN_RIDES, MIN_GAPS, SIMS = 6, 4, 4000
+MIN_RIDES, MIN_GAPS, SIMS, BOOT = 6, 4, 4000, 400
 
 
 def crowd_weight(pct):
@@ -249,6 +249,9 @@ def build(trains, stations):
                     sims.append(tot)
                 sims.sort()
                 ride = [st.median(lg["rides"]) for lg in legs]
+                # 차내 시간 중앙값의 표본 오차: 관측 열차를 다시 뽑아(부트스트랩) 합계 중앙값이 90% 확률로 들어가는 범위
+                boot = sorted(sum(st.median(rng.choices(lg["rides"], k=len(lg["rides"]))) for lg in legs) for _ in range(BOOT))
+                ci = (boot[int(BOOT * 0.95)] - boot[int(BOOT * 0.05)]) / 2
                 wait = [sum(g * g for g in lg["gaps"]) / (2 * sum(lg["gaps"])) for lg in legs]
                 slots[slot[0]] = {
                     "n": min(len(lg["rides"]) for lg in legs),
@@ -260,6 +263,7 @@ def build(trains, stations):
                     "plan": [round(lg["plan"], 1) if lg["plan"] else None for lg in legs],   # 시간표(앱) 차내 시간
                     "p50": round(sims[len(sims) // 2], 1),
                     "p90": round(sims[int(len(sims) * 0.9)], 1),
+                    "ci": round(ci, 1),   # ± 분, 데이터 양에서 오는 오차
                 }
             routes_out.append({"id": r["id"], "name": r["name"], "legs": legs_meta, "walk": walks, "slots": slots})
         out_cases.append({"id": case["id"], "name": case["name"], "note": case["note"], "routes": routes_out})
@@ -277,7 +281,7 @@ if __name__ == "__main__":
                 v = r["slots"].get(s["id"])
                 if v:
                     lines.append(f"{s['name']:<14} {r['name']:<28} n={v['n']:<4} 차내{v['ride']} 혼잡{v['crowd']}→{v['cw']} "
-                                 f"계획{v['plan']} 대기{v['wait']} (간격{v['hw']}) 보행{r['walk']} 중앙{v['p50']} 상위10%{v['p90']}")
+                                 f"계획{v['plan']} 대기{v['wait']} (간격{v['hw']}) 보행{r['walk']} 중앙{v['p50']} 상위10%{v['p90']} 오차±{v['ci']}")
     out = ROOT / "data" / "_log" / "fatigue_check.txt"
     out.write_text("\n".join(lines), encoding="utf-8")
     print(f"{out} 에 저장")

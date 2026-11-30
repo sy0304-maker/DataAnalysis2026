@@ -125,6 +125,18 @@ th { color: var(--ink-3); font-weight: 600; font-size: 12px; }
 /* ---------- 체감 시간 경로 비교 ---------- */
 .callout { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
 .callout b { color: var(--ink); }
+.why { margin: 8px 0 6px; padding: 12px 14px 12px 32px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; color: var(--ink-2); }
+.why:empty { display: none; }
+.why li { margin: 3px 0; } .why li.h { list-style: none; margin-left: -18px; color: var(--ink); font-weight: 650; }
+.why li.minus { color: var(--ink-3); } .why li.warn { list-style: none; margin-left: -18px; color: var(--ink-2); }
+details.howto { margin: -8px 0 18px 46px; max-width: 760px; font-size: 14px; color: var(--ink-2); }
+details.howto summary { cursor: pointer; color: var(--navy); font-weight: 600; font-size: 14px; }
+details.howto dl { margin: 8px 0 0; display: grid; grid-template-columns: 64px 1fr; gap: 6px 12px; background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+details.howto dt { font-weight: 700; color: var(--ink); } details.howto dd { margin: 0; }
+#evTable table { width: 100%; max-width: none; } #evTable th, #evTable td { text-align: left; vertical-align: top; padding: 10px 8px; }
+#evTable td:nth-child(1) { white-space: nowrap; width: 64px; } #evTable td:nth-child(2) { width: 150px; } #evTable td:nth-child(3) { width: 240px; }
+#evTable small { color: var(--ink-3); } #evTable .lb { vertical-align: -3px; }
+@media (max-width: 640px) { #evTable td:nth-child(2), #evTable th:nth-child(2) { display: none; } }
 .rt { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
 .rt:first-child { border-top: 0; }
 .rt .rk { width: 26px; height: 26px; border-radius: 50%; background: var(--soft); color: var(--ink-2); font-weight: 700; display: grid; place-items: center; font-size: 13px; }
@@ -152,7 +164,8 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   .tile:nth-child(3) { border-left: 0; }
   .tile:nth-child(n+3) { border-top: 1px solid var(--line); }
   .tile .value { font-size: 22px; }
-  p.desc, .presets, .timeline { margin-left: 0; }
+  p.desc, .presets, .timeline, details.howto { margin-left: 0; }
+  details.howto dl { grid-template-columns: 1fr; } details.howto dd { margin-bottom: 6px; }
   .hero { padding-top: 32px; }
   section { margin-top: 56px; }
   .card { padding: 16px; }
@@ -182,6 +195,8 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   <section id="fat">
     <div class="sec-head"><span class="sec-no">1</span><h2>덜 힘든 길 고르기 · 체감 시간</h2></div>
     <p class="desc">같은 출발·도착이라도 혼잡, 기다림, 갈아타기, 늦을 위험이 다릅니다. 실제로 걸린 시간에 이런 '힘듦'을 가중치로 더한 <b>체감 시간</b>으로 경로를 줄 세웁니다. 지도 앱은 시간표 기준으로 가장 빠른 경로를 고릅니다.</p>
+    <details class="howto"><summary>이 그래프 읽는 법 · 오차</summary><dl>
+      <dt>무엇</dt><dd>경로마다 '체감 시간'을 막대 하나로 그렸습니다. 막대가 짧을수록 덜 힘든 경로이고, 막대를 이루는 색 조각은 힘듦이 어디서 오는지(차 안, 혼잡, 기다림, 갈아타기, 늦을 위험)를 나눈 것입니다.</dd><dt>읽는 법</dt><dd>맨 위(1등)가 추천 경로입니다. 회색 줄의 <b>실제 보통</b>은 기다림·환승 걷기까지 포함해 실제로 걸리는 시간의 중앙값, <b>10번 중 1번</b>은 늦는 날의 시간, <b>앱</b>은 시간표대로 계산한 시간입니다. '지도 앱 선택' 표시는 앱 시간이 가장 짧은 경로입니다. 추천 아래의 '왜?' 목록이 두 경로의 차이를 항목별로 풀어 줍니다.</dd><dt>오차</dt><dd>체감 시간 옆 <b>±</b>는 모은 열차 수에서 오는 오차입니다(열차를 다시 뽑아 계산해 보는 방법, 90% 범위). 열차 수가 적은 낮 시간대나 급행·일반이 섞인 '먼저 오는 열차' 경로가 큽니다. 역을 지난 시각은 몇 분 간격으로 받은 열차 위치 사이를 이어서 추정합니다. 실제로 기록된 시각을 일부러 빼고 다시 추정해 맞춰 보니 보통 0.6분(약 35초), 10번 중 1번은 2분 가까이 어긋났습니다(일부러 더 어려운 조건으로 잰 값이라 실제는 이보다 작음). 가장 큰 불확실성은 <b>가중치가 가정</b>이라는 점입니다(기다림 2배, 갈아타기 5분, 혼잡 최대 2.3배). 선호 버튼을 바꿔도 순위가 그대로면 믿을 만한 결과입니다. 혼잡도는 서울교통공사의 시간대별 평균이라 그날의 실제 붐빔과 다를 수 있고, 9호선과 코레일 구간은 자료가 없어 '보통'으로 쳤습니다.</dd></dl></details>
     <div class="presets" id="fatCases"></div>
     <div class="card">
       <div class="controls">
@@ -191,6 +206,7 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
         </div>
       </div>
       <div class="callout" id="fatCallout"></div>
+      <ul class="why" id="fatWhy"></ul>
       <div id="fatRoutes"></div>
       <div class="legend" id="fatLegend"></div>
       <details><summary>계산 방법 · 숫자로 보기</summary>
@@ -201,9 +217,24 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
     </div>
   </section>
 
+  <section id="ev">
+    <div class="sec-head"><span class="sec-no">2</span><h2>공연·경기 있는 밤</h2></div>
+    <p class="desc">수집 기간(11/16~29)에 프로젝트 공연장·경기장에서 열린 공연과 경기를 모두 모았습니다. 관객이 한꺼번에 타면 공연장 역에서 문이 오래 열려 열차가 늦어지는지, <b>행사가 끝나는 시각 전후</b>에 공연장 역 앞뒤 한 정거장을 지난 시간을 행사 없던 같은 요일·같은 시간과 비교했습니다.</p>
+    <details class="howto"><summary>이 표 읽는 법 · 오차</summary><dl>
+      <dt>무엇</dt><dd>행사 하나가 한 줄입니다. 비교가 가능한 행사는 노선·방향별로 '행사날 구간 시간'과 '평소 구간 시간', 그 차이를 보여 줍니다.</dd>
+      <dt>읽는 법</dt><dd>차이가 +면 행사날 더 느렸다는 뜻입니다. 괄호 안 범위(90%)가 0을 포함하면 '차이 없음'으로 봅니다. 회색 줄은 그날 데이터가 없거나(노트북 꺼짐, 주말) 낮 공연이라 비교하지 못한 행사입니다.</dd>
+      <dt>오차</dt><dd>범위는 열차를 다시 뽑아 계산한 값이라 열차 수가 적을수록 넓습니다. 끝나는 시각은 시작 + 보통 공연 길이(농구 2시간, 콘서트 2시간 30분 등)로 추정했고, 시작 시각을 못 찾은 행사는 19:30으로 가정했습니다(‘추정’ 표시). 이 비교는 열차가 역에 머문 시간만 봅니다. 승강장이 붐벼 한 대를 보내고 다음 열차를 타야 하는 '기다림'은 잡지 못합니다.</dd></dl></details>
+    <div class="card">
+      <div class="callout" id="evCallout"></div>
+      <div id="evTable"></div>
+    </div>
+  </section>
+
   <section id="od">
-    <div class="sec-head"><span class="sec-no">2</span><h2>구간 실제 소요 시간</h2></div>
+    <div class="sec-head"><span class="sec-no">3</span><h2>구간 실제 소요 시간</h2></div>
     <p class="desc">같은 열차가 출발역과 도착역을 지난 시각의 차이입니다. 앱은 시간표 기준 숫자 하나만 보여주지만, 실제로는 출발 시각과 열차 종류에 따라 퍼져 있습니다.</p>
+    <details class="howto"><summary>이 그래프 읽는 법 · 오차</summary><dl>
+      <dt>무엇</dt><dd>점 하나가 열차 한 대입니다. 가로는 출발역을 지난 시각, 세로는 도착역까지 걸린 분입니다. 실선은 실제 중앙값, 점선은 시간표(앱)와 네이버 지도 값입니다.</dd><dt>읽는 법</dt><dd>점들이 실선 위로 높이 흩어질수록 같은 구간이라도 늦는 날이 많다는 뜻입니다. 실선이 점선보다 위면 앱이 실제보다 짧게 알려 주는 구간입니다. 급행과 일반은 색으로 구분됩니다. 역에서 기다리는 시간은 들어 있지 않습니다.</dd><dt>오차</dt><dd>열차 하나하나의 값은 ±1분 정도 흔들립니다(출발역·도착역 시각을 각각 추정하기 때문). 역을 지난 시각은 몇 분 간격으로 받은 열차 위치 사이를 이어서 추정합니다. 실제로 기록된 시각을 일부러 빼고 다시 추정해 맞춰 보니 보통 0.6분(약 35초), 10번 중 1번은 2분 가까이 어긋났습니다(일부러 더 어려운 조건으로 잰 값이라 실제는 이보다 작음). 다만 중앙값은 열차 수십 대를 모은 값이라 ±0.5분 안쪽으로 안정적입니다. 주말과 낮 시간대는 열차 수가 적어 덜 정확합니다.</dd></dl></details>
     <div class="presets" id="odPresets"></div>
     <div class="card">
       <div class="controls">
@@ -223,10 +254,12 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   </section>
 
   <section id="late">
-    <div class="sec-head"><span class="sec-no">3</span><h2>시간표(앱)보다 얼마나 늦나</h2></div>
+    <div class="sec-head"><span class="sec-no">4</span><h2>시간표(앱)보다 얼마나 늦나</h2></div>
     <p class="desc">지도 앱의 지하철 시간은 공식 시간표를 바탕으로 합니다. 같은 열차번호의 시간표 도착 시각과 실제로 역에 들어온 시각을 맞춰 봤습니다. 실제 시각은 열차가 역에 진입한 순간이라 시간표보다 수십 초 일찍 잡힐 수 있습니다.</p>
     <div class="card">
-      <div class="presets" id="lateStations" style="margin:0 0 12px"></div>
+      <details class="howto"><summary>이 그래프 읽는 법 · 오차</summary><dl>
+      <dt>무엇</dt><dd>점 하나가 열차 한 대이고, 세로는 '실제 도착 − 시간표 도착'(분)입니다. 0 선이 시간표 정각입니다.</dd><dt>읽는 법</dt><dd>0보다 위는 늦게, 아래는 일찍 온 열차입니다. 위쪽으로 점이 많은 시간대일수록 앱 시간만 믿고 나가면 기다리거나 환승을 놓치기 쉽습니다.</dd><dt>오차</dt><dd>실제 시각은 열차가 역에 들어서는 순간으로 잡혀 시간표(정차 기준)보다 0.5분쯤 일찍 나오는 경향이 있습니다. 그래서 실제 지연은 그래프보다 조금 더 클 수 있습니다. 여기에 위치 추정 오차가 보통 ±0.6분 더해집니다.</dd></dl></details>
+    <div class="presets" id="lateStations" style="margin:0 0 12px"></div>
       <div class="seg" id="lateDays" role="group" aria-label="요일" style="margin-bottom:14px">
         <button data-v="all" aria-pressed="true">전체</button><button data-v="weekday">평일</button><button data-v="weekend">주말</button>
       </div>
@@ -238,7 +271,7 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   </section>
 
   <section id="hw">
-    <div class="sec-head"><span class="sec-no">4</span><h2>배차 간격</h2></div>
+    <div class="sec-head"><span class="sec-no">5</span><h2>배차 간격</h2></div>
     <p class="desc">한 역에 같은 방향 열차가 실제로 몇 분 간격으로 왔는지입니다. 점 하나가 '앞 열차와 다음 열차 사이' 한 번입니다. 수집이 끊긴 구간은 간격이 부풀려 보이므로 뺐습니다.</p>
     <div class="card">
       <div class="controls">
@@ -246,14 +279,18 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
         <label>역<div class="sel"><select id="hwStation"></select></div></label>
         <label>방향<div class="sel"><select id="hwDir"></select></div></label>
       </div>
-      <div class="tiles" id="hwTiles"></div>
+      <details class="howto"><summary>이 그래프 읽는 법 · 오차</summary><dl>
+      <dt>무엇</dt><dd>한 역에 같은 방향 열차가 연달아 왔을 때 그 사이 간격입니다. 점 하나가 간격 한 번입니다.</dd><dt>읽는 법</dt><dd>점이 아래쪽에 몰려 있으면 열차가 자주 오는 것이고, 위로 튀는 점은 오래 기다려야 했던 경우입니다. 같은 시간대에 점이 위아래로 넓게 퍼지면 배차가 고르지 않아 평균보다 더 기다리게 됩니다.</dd><dt>오차</dt><dd>간격 하나는 ±1분 정도 흔들립니다. 수집이 끊긴 구간은 뺐지만, 열차 한 대가 기록에서 빠지면 간격이 두 배로 보일 수 있습니다. 그래서 아주 큰 값 몇 개는 과장일 수 있습니다.</dd></dl></details>
+    <div class="tiles" id="hwTiles"></div>
       <div class="chart" id="hwChart" style="margin-top:18px"></div>
     </div>
   </section>
 
   <section id="pred">
-    <div class="sec-head"><span class="sec-no">5</span><h2>도착 안내는 얼마나 맞나</h2></div>
+    <div class="sec-head"><span class="sec-no">6</span><h2>도착 안내는 얼마나 맞나</h2></div>
     <p class="desc">전광판·앱의 도착 안내를 그 열차가 실제로 도착한 시각과 맞춰 봤습니다. 서울교통공사 구간은 "N분 후", 코레일 구간(동암 등)은 "N번째 전역"으로만 안내됩니다.</p>
+    <details class="howto"><summary>이 그래프 읽는 법 · 오차</summary><dl>
+      <dt>무엇</dt><dd>왼쪽 막대는 'N분 후 도착' 안내가 실제와 얼마나 어긋났는지의 분포, 오른쪽 점은 'N번째 전역' 안내를 본 뒤 실제로 기다린 시간입니다.</dd><dt>읽는 법</dt><dd>왼쪽은 0 근처 막대가 높을수록 안내가 정확합니다. 오른쪽(+)은 안내보다 늦게 왔다는 뜻입니다. 오른쪽 그래프에서 같은 N인데도 점이 위아래로 넓게 퍼져 있으면, 그 안내만 보고는 대기 시간을 알기 어렵다는 뜻입니다.</dd><dt>오차</dt><dd>'실제 도착'도 위치로 추정한 값이라(보통 ±0.6분) 안내가 정확해도 조금 어긋나 보일 수 있습니다. 그래서 '±1분 안에 맞음' 비율은 실제보다 약간 낮게 나왔을 수 있습니다.</dd></dl></details>
     <div class="grid2">
       <div class="card">
         <h3>"N분 후" 안내의 오차</h3>
@@ -280,20 +317,22 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   </section>
 
   <section id="health">
-    <div class="sec-head"><span class="sec-no">6</span><h2>수집 현황</h2></div>
+    <div class="sec-head"><span class="sec-no">7</span><h2>수집 현황</h2></div>
     <p class="desc">날짜·시간별로 성공한 API 호출 수입니다. 빈 칸은 수집 계획이 없거나 노트북이 꺼져 있던 시간입니다.</p>
+    <details class="howto"><summary>이 그래프 읽는 법 · 오차</summary><dl>
+      <dt>무엇</dt><dd>날짜·시간 칸마다 성공한 데이터 호출 수입니다. 진할수록 많이 받았습니다.</dd><dt>읽는 법</dt><dd>빈 칸은 그 시간에 받은 데이터가 없다는 뜻입니다(계획이 없거나 노트북이 잠들었던 시간). 다른 그래프에서 그 날짜·시간대가 비거나 적게 나오는 이유입니다.</dd><dt>오차</dt><dd>그냥 센 숫자라 오차는 없습니다. 다만 빈 칸이 많은 날(11/21, 11/22, 11/24 낮, 11/28~29)은 다른 분석에서 덜 대표적입니다.</dd></dl></details>
     <div class="card"><div class="chart" id="healthChart"></div></div>
   </section>
 
   <section id="next">
-    <div class="sec-head"><span class="sec-no">7</span><h2>다음 역: 붙일 데이터</h2></div>
+    <div class="sec-head"><span class="sec-no">8</span><h2>다음 역: 붙일 데이터</h2></div>
     <p class="desc">체감 시간·피로도를 설명할 나머지 변수들입니다.</p>
     <ul class="timeline">
       <li class="on"><b>지하철 열차 위치·도착 안내</b><span class="st">수집 중</span><span class="what">서울 1~9호선·경의중앙선 전체, 환승역·직장·번화가·공연장역 / 11월 16일 ~ 24일, 28~29일</span></li>
       <li class="on"><b>서울 버스 차량 위치</b><span class="st">수집 중</span><span class="what">같은 노선 안 차량별 구간 시간 편차(기사 편차의 대리 지표), 지하철 환승 연결</span></li>
-      <li class="on"><b>지하철 시간표 = 앱 예상 시간</b><span class="st">반영</span><span class="what">사례 역 20곳 시간표, ②의 '시간표(앱)' 기준선과 ③, ①의 대기 시간</span></li>
+      <li class="on"><b>지하철 시간표 = 앱 예상 시간</b><span class="st">반영</span><span class="what">사례 역 20곳 시간표, ③의 '시간표(앱)' 기준선과 ④, ①의 대기 시간</span></li>
       <li class="on"><b>날씨</b><span class="st">받음</span><span class="what">기상청 시간별 관측(ASOS). 11/23 저녁 약한 비: 지하철 소요 시간은 거의 그대로</span></li>
-      <li><b>공연·경기 일정</b><span class="st">예정</span><span class="what">KOPIS·KBL·KOVO, 공연장역 저녁 데이터와 비교</span></li>
+      <li class="on"><b>공연·경기 일정</b><span class="st">반영</span><span class="what">11/16~29 공연장·경기장 행사 44건(KBL·V리그·콘서트·클래식 등). ②에서 행사 끝난 시각의 열차와 비교</span></li>
       <li class="on"><b>환승 거리·칸 혼잡도·승하차 인원</b><span class="st">반영</span><span class="what">서울교통공사·서울시 공개 데이터, ①의 혼잡 가중치와 환승 보행 시간</span></li>
       <li><b>9호선 혼잡도</b><span class="st">찾는 중</span><span class="what">서울교통공사 자료에 없어 지금은 9호선 구간 혼잡 가중치를 1.0(보통)으로 둠</span></li>
     </ul>
@@ -718,6 +757,48 @@ const PARTS = [
   ['xfer', '갈아타기', '#7a5bb8', '환승 보행 × 2 + 환승 벌점'],
   ['risk', '늦을 위험', '#b3b9c4', '10번 중 1번 걸리는 시간 − 보통 시간'],
 ];
+// 서울교통공사 표준 칸: 정원 160명, 좌석 54석 → 혼잡도 34%면 좌석이 다 참
+const CAP = 160, SEATS = 54, SEAT_PCT = 34;
+const sumA = a => a.reduce((x, y) => x + y, 0);
+function seatText(pct) {
+  const ppl = Math.round(pct / 100 * CAP), stand = ppl - SEATS;
+  return stand <= 0 ? `칸당 약 ${ppl}명, 빈자리 있는 편` : `칸당 약 ${ppl}명, 좌석 다 차고 ${stand}명쯤 서서 감`;
+}
+const standMin = x => sumA(x.v.crowd.map((c, i) => c != null && c > SEAT_PCT ? x.v.ride[i] : 0));
+const unknownMin = x => sumA(x.v.crowd.map((c, i) => c == null ? x.v.ride[i] : 0));
+const lineNm = l => `${LINES[l] || l}호선`;
+function fatWhy(best, ref, pref, isApp) {
+  if (!ref) return [`<li class="h">비교할 다른 경로가 이 시간대에는 아직 없어요.</li>`];
+  const A = best.r.name, B = ref.r.name, d = k => ref.p[k] - best.p[k], out = [];
+  const crowdStr = x => x.v.crowd.map((c, i) => c == null ? `${lineNm(x.r.legs[i].l)} 자료 없음` : `${lineNm(x.r.legs[i].l)} ${Math.round(c)}%`).join(', ');
+  const say = {
+    ride: (g) => g ? `열차 안에 있는 시간이 ${f1(sumA(ref.v.ride) - sumA(best.v.ride))}분 짧아요 (${f1(sumA(best.v.ride))}분 vs ${f1(sumA(ref.v.ride))}분, 실제 관측 중앙값).`
+                   : `열차 안 시간은 ${f1(sumA(best.v.ride) - sumA(ref.v.ride))}분 더 길어요.`,
+    crowd: (g) => g ? `덜 붐벼요. 좌석이 다 찬 상태(혼잡도 ${SEAT_PCT}% 넘음)로 타는 시간이 ${f1(standMin(best))}분으로, 비교 경로의 ${f1(standMin(ref))}분보다 짧아요 (혼잡도 ${crowdStr(best)} vs ${crowdStr(ref)}).`
+                    : `대신 더 붐벼요 (혼잡도 ${crowdStr(best)} vs ${crowdStr(ref)}).`,
+    wait: (g) => g ? `열차가 더 자주 와서 덜 기다려요 (평균 대기 ${f1(sumA(best.v.wait))}분 vs ${f1(sumA(ref.v.wait))}분, 배차 간격 ${best.v.hw.map(f1).join('·')}분 vs ${ref.v.hw.map(f1).join('·')}분).`
+                   : `대신 더 기다려요 (평균 대기 ${f1(sumA(best.v.wait))}분 vs ${f1(sumA(ref.v.wait))}분).`,
+    xfer: (g) => { const t = x => x.r.legs.length - 1 ? `환승 ${x.r.legs.length - 1}번·${f1(sumA(x.r.walk))}분 걷기` : '환승 없음';
+                   return g ? `갈아타기 부담이 적어요 (${t(best)} vs ${t(ref)}).` : `대신 갈아타야 해요 (${t(best)} vs ${t(ref)}).`; },
+    risk: (g) => g ? `늦는 날이 덜 심해요. 10번 중 1번은 보통보다 +${f1(best.v.p90 - best.v.p50)}분 vs +${f1(ref.v.p90 - ref.v.p50)}분 더 걸려요.`
+                   : `대신 늦는 날 편차가 커요 (+${f1(best.v.p90 - best.v.p50)}분 vs +${f1(ref.v.p90 - ref.v.p50)}분).`,
+  };
+  const ks = PARTS.map(p => p[0]);
+  out.push(`<li class="h">왜 ‘${A}’가 ${isApp ? '지도 앱이 고르는 ' : '2등 '}‘${B}’보다 덜 힘든가요?</li>`);
+  ks.filter(k => d(k) > 0.3).sort((a, b) => d(b) - d(a)).forEach(k => out.push(`<li>${say[k](true)} <small>(체감 ${f1(d(k))}분 차이)</small></li>`));
+  ks.filter(k => d(k) < -0.3).sort((a, b) => d(a) - d(b)).forEach(k => out.push(`<li class="minus">${say[k](false)} <small>(체감 ${f1(-d(k))}분 손해)</small></li>`));
+  if (pref === 'seat') {
+    const st = [best, ref].map(x => `‘${x.r.name}’ ${f1(standMin(x))}분`).join(' vs ');
+    out.push(`<li class="warn">🪑 앉아 가기: 좌석이 다 찬 칸에 타고 있을 시간은 ${st}이에요. 혼잡도 ${SEAT_PCT}%(칸당 ${SEATS}명)까지는 앉을 자리가 있고, 그 위로는 서서 가는 사람이 생겨요. 이 선호에서는 붐빔 가중치를 2.5배로 키웠어요.</li>`);
+  }
+  const margin = ref.p.total - best.p.total, noise = Math.hypot(best.v.ci || 0, ref.v.ci || 0);
+  out.push(`<li class="warn">${margin <= noise + 0.5
+    ? `⚖️ 차이(${f1(margin)}분)가 데이터 오차(±${f1(noise)}분)와 비슷해서 <b>사실상 비슷한 경로</b>예요.`
+    : `✅ 차이 ${f1(margin)}분은 데이터 오차 ±${f1(noise)}분보다 커서 이 데이터로는 확실한 차이예요. 다만 가중치는 가정이라, 선호를 바꿔 봐도 순위가 같은지 확인해 보세요.`}</li>`);
+  if (unknownMin(best) > 0 || unknownMin(ref) > 0)
+    out.push(`<li class="warn">⚠️ 9호선·코레일 구간은 혼잡도 자료가 없어 '보통'으로 계산했어요. 실제로 붐비는 구간이면 순위가 바뀔 수 있어요.</li>`);
+  return out;
+}
 let fatCase = F.cases[0]?.id, fatSlot = 'wd_am', fatPref = 'base';
 function fatScore(r, v, w) {
   const sum = a => a.reduce((x, y) => x + y, 0), walk = sum(r.walk);
@@ -742,7 +823,7 @@ function drawFatigue() {
   $('fatSlots').innerHTML = slots.map(s => `<button data-v="${s.id}" aria-pressed="${s.id === fatSlot}">${s.name}</button>`).join('');
   const w = PREF[fatPref];
   const rows = c.routes.filter(r => r.slots[fatSlot]).map(r => ({ r, v: r.slots[fatSlot], p: fatScore(r, r.slots[fatSlot], w) }));
-  if (!rows.length) { empty('fatRoutes', '이 시간대는 아직 데이터가 부족해요.'); $('fatCallout').innerHTML = ''; return; }
+  if (!rows.length) { empty('fatRoutes', '이 시간대는 아직 데이터가 부족해요.'); $('fatCallout').innerHTML = ''; $('fatWhy').innerHTML = ''; return; }
   rows.sort((a, b) => a.p.total - b.p.total);
   const app = [...rows].sort((a, b) => a.p.app - b.p.app)[0], best = rows[0];
   const max = Math.max(...rows.map(x => x.p.total));
@@ -750,17 +831,19 @@ function drawFatigue() {
   $('fatCallout').innerHTML = app === best
     ? `덜 힘든 길: <b>${nm(best.r)}</b> (체감 ${f1(best.p.total)}분) · 지도 앱이 고르는 경로(시간표상 가장 빠름)와 같음`
     : `덜 힘든 길: <b>${nm(best.r)}</b> (체감 ${f1(best.p.total)}분) · 지도 앱 선택: <b>${nm(app.r)}</b> (앱 ${f1(app.p.app)}분) → 체감으로는 ${f1(app.p.total - best.p.total)}분 더 힘듦`;
+  const ref = app !== best ? app : rows[1];
+  $('fatWhy').innerHTML = fatWhy(best, ref, fatPref, app !== best).join('');
   box.innerHTML = rows.map((x, i) => {
     const legs = x.r.legs.map(l => badge(l.l)).join('<span style="color:var(--ink-3)">›</span>');
     const tags = (x.r.legs.some(l => l.m === 'exp') ? '<span class="tag">급행만</span>' : '') + (x.r === app.r ? '<span class="tag">지도 앱 선택</span>' : '');
     const bar = PARTS.map(([k, label, col]) => x.p[k] > 0.05 ? `<i data-k="${k}" style="background:${col};width:${x.p[k] / max * 100}%"></i>` : '').join('');
-    const crowd = x.v.crowd.map((cv, j) => cv == null ? null : `${LINES[x.r.legs[j].l]}호선 ${Math.round(cv)}%`).filter(Boolean);
+    const crowd = x.v.crowd.map((cv, j) => `${lineNm(x.r.legs[j].l)} ${cv == null ? '혼잡 자료 없음' : `혼잡 ${Math.round(cv)}% (${seatText(cv)})`}`);
     return `<div class="rt${i === 0 ? ' best' : ''}" data-i="${i}">
       <span class="rk">${i + 1}</span>
       <div class="nm">${legs}<span>${x.r.name}</span>${tags}</div>
-      <div class="score"><b>${f1(x.p.total)}</b><small>분</small><div>체감 시간</div></div>
+      <div class="score"><b>${f1(x.p.total)}</b><small>분</small><div>체감 시간 ±${f1(x.v.ci ?? 0)}</div></div>
       <div class="bar">${bar}</div>
-      <div class="meta">실제 보통 ${f1(x.v.p50)}분 · 10번 중 1번 ${f1(x.v.p90)}분 · 앱 ${f1(x.p.app)}분 · 혼잡 ${crowd.length ? crowd.join(', ') : '자료 없음'}${x.r.legs.length > 1 ? ` · 환승 ${x.r.walk.map(f1).join('·')}분 걷기` : ''} · 열차 ${x.v.n}대 이상</div>
+      <div class="meta">실제 보통 ${f1(x.v.p50)}분 · 10번 중 1번 ${f1(x.v.p90)}분 · 앱 ${f1(x.p.app)}분 · ${crowd.join(', ')}${x.r.legs.length > 1 ? ` · 환승 ${x.r.walk.map(f1).join('·')}분 걷기` : ''} · 열차 ${x.v.n}대 이상</div>
     </div>`;
   }).join('');
   $('fatLegend').innerHTML = PARTS.map(([, label, col]) => `<span><i class="sw" style="background:${col}"></i>${label}</span>`).join('');
@@ -783,6 +866,25 @@ $('fatPref').addEventListener('click', e => {
   $('fatPref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawFatigue();
 });
 
+// ---------- 공연·경기 있는 밤 ----------
+function drawEvents() {
+  const E = (D.events && D.events.events) || [];
+  if (!E.length) { $('evCallout').innerHTML = ''; return empty('evTable', '일정표(data/static/events.csv)가 아직 없어요.'); }
+  const all = E.flatMap(e => e.cmp), big = all.filter(c => c.lo > 0.3);
+  const done = E.filter(e => e.cmp.length).length;
+  $('evCallout').innerHTML = `행사 ${E.length}건 중 <b>${done}건</b>을 비교할 수 있었어요. ` + (big.length
+    ? `행사날 눈에 띄게 느려진 구간: ${big.map(c => `${lineNm(c.l)} ${c.dir} +${f1(c.diff)}분`).join(', ')}`
+    : `<b>비교한 행사에서는 열차가 눈에 띄게 늦어지지 않았어요</b> (차이 대부분 ±0.5분 안, 오차 범위 안). 비교된 행사는 6천 석 이하 농구·클래식·공연이었고, 1만5천 석급(KSPO DOME, 고척돔)은 모두 주말이라 데이터가 없었어요.`);
+  const verdict = c => c.lo > 0 ? `<b>+${f1(c.diff)}분 느림</b>` : c.hi < 0 ? `${f1(c.diff)}분 빠름` : '차이 없음';
+  $('evTable').innerHTML = `<table><tr><th>날짜</th><th>장소 (역)</th><th>행사</th><th>끝나는 시각 전후 구간 시간</th></tr>` + E.map(e => {
+    const dd = e.d.slice(5).replace('-', '/') + ' ' + '일월화수목금토'[new Date(e.d + 'T12:00:00').getDay()];
+    const tm = e.t ? e.t : '<span style="color:var(--ink-3)">시간 미확인</span>';
+    const res = e.cmp.length ? e.cmp.map(c => `${badge(c.l)} ${c.dir}: 행사날 ${f1(c.ev)}분 vs 평소 ${f1(c.ctl)}분 → ${verdict(c)} <small style="color:var(--ink-3)">(${c.diff >= 0 ? '+' : ''}${f1(c.diff)}, 범위 ${f1(c.lo)}~${f1(c.hi)} · 열차 ${c.n}/${c.nc}대${e.guess ? ' · 시작 시각 추정' : ''})</small>`).join('<br>')
+      : `<span style="color:var(--ink-3)">${e.why || ''}</span>`;
+    return `<tr${e.cmp.length ? '' : ' style="color:var(--ink-3)"'}><td>${dd}<br><small>${tm}</small></td><td>${e.v}<br><small>${e.s}</small></td><td>${e.name}<br><small>${e.k} · ${e.cap}</small></td><td>${res}</td></tr>`;
+  }).join('') + '</table>';
+}
+
 // ---------- 시작 ----------
 let etaSt, nthSt;
 if (lineIds.length) {
@@ -794,7 +896,7 @@ if (lineIds.length) {
 } else { ['odChart', 'hwChart'].forEach(e => empty(e)); }
 stationChips('etaStations', D.eta, s => { etaSt = s; drawEta(s); });
 stationChips('nthStations', D.nth, s => { nthSt = s; drawNth(s); });
-drawAge(); drawHealth(); drawDeco(); drawLate(); drawFatigue();
+drawAge(); drawHealth(); drawDeco(); drawLate(); drawFatigue(); drawEvents();
 
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
   drawDeco(); drawHealth(); drawLate(); drawEta(etaSt); drawNth(nthSt); if (lineIds.length) { drawOD(); drawHW(); }

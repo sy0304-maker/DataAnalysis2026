@@ -276,6 +276,15 @@ def _fatigue(trains, stations):
         return {"slots": [], "cases": []}
 
 
+def _events(trains, stations):
+    try:
+        import events
+        return events.build(trains, stations)
+    except Exception as e:  # 일정표가 없거나 계산 실패해도 사이트는 만듦
+        print(f"공연·경기 비교 생략: {e!r}")
+        return {"events": []}
+
+
 def main():
     trains, stations, polls = build_trajectories()
     eta, nth, age = build_predictions(trains)
@@ -289,7 +298,7 @@ def main():
         "stations": {l: {str(k): v for k, v in sorted(s.items())} for l, s in stations.items()},
         # 노선별 수집 시각 [운행일, 초] — 배차 간격이 '수집 공백' 때문에 커 보이는지 거르는 데 씀
         "polls": {by_name.get(l, l): sorted(list(service_day(ts(p))) for p in v) for l, v in polls.items()},
-        "trains": trains, "tt": tt, "naver": load_naver(), "fatigue": _fatigue(trains, stations), "eta": eta, "nth": nth, "age": age, "health": build_health(),
+        "trains": trains, "tt": tt, "naver": load_naver(), "fatigue": _fatigue(trains, stations), "events": _events(trains, stations), "eta": eta, "nth": nth, "age": age, "health": build_health(),
     }
     SITE.mkdir(exist_ok=True)
     (SITE / "data.js").write_text("window.DATA = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n",
