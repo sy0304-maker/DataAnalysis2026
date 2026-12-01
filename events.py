@@ -22,7 +22,7 @@ EVENTS = ROOT / "data" / "static" / "events.csv"
 
 STATION_LINES = {"종합운동장": ["1002", "1009"], "동대입구": ["1003"], "구일": ["1001"], "올림픽공원": ["1005", "1009"],
                  "광화문": ["1005"], "남부터미널": ["1003"], "한강진": ["1006"]}
-DURATION = {"농구": 120, "배구": 150, "콘서트": 150, "클래식": 120, "무용": 120, "마술": 120, "격투기": 240, "행사": 150}
+DURATION = {"농구": 120, "배구": 150, "콘서트": 150, "클래식": 120, "무용": 120, "마술": 120, "격투기": 240, "행사": 150, "야구": 150}
 GUESS_START = "19:30"   # 시작 시각을 못 찾은 저녁 행사는 19:30으로 가정 (표에 '추정' 표시)
 MIN_N = 4
 
@@ -87,8 +87,8 @@ def build(trains, stations):
         w0, w1 = end - 600, end + 3000
         row = {"d": day, "t": e["시작"], "guess": not e["시작"], "v": e["장소"], "s": stn, "k": e["구분"], "name": e["이름"],
                "cap": e["규모"], "end": end, "cmp": []}
-        if h < 15 or day not in data_days:
-            row["why"] = "낮 공연" if h < 15 else "이날 수집 데이터 없음"
+        if (h < 15 and not weekend(day)) or day not in data_days:   # 평일 낮은 수집 시간대가 아님
+            row["why"] = "평일 낮 공연(수집 안 한 시간)" if day in data_days else "이날 수집 데이터 없음"
             rows.append(row)
             continue
         for line in STATION_LINES.get(stn, []):
