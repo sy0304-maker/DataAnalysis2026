@@ -1,0 +1,237 @@
+<title>체감 길찾기 정리본</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a report for a school data-analysis project
+   IDEA a Seoul Metro station information board: white ground, line-coloured badges, rules like platform signage
+   PICTURE the 4 cases × 4 time-slot grid: does the map app's pick match the least tiring route?
+   COLOUR white / near-black ink, Seoul line colours for identity, navy #0052a4 leads, red #e5332a marks the "different" cells
+   TYPE Noto Sans KR 800 display + Noto Sans KR text
+   LAYOUT laptop: title + conclusion, key figures row, then the grid full width; phone: stacked, grid scrolls inside its box */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#111418,#eef1f5);--ink2:light-dark(#4b5260,#b6bdc9);--ink3:light-dark(#7d8592,#8a93a1);--line:light-dark(#e3e6eb,#262b33);--soft:light-dark(#f4f6f8,#171b21);--navy:light-dark(#0052a4,#6aa6ef);--red:light-dark(#d62d24,#ff6b62);--same:light-dark(#e6eef8,#18273a);--diff:light-dark(#fde9e7,#3a1d1b);--l1:#0052a4;--l2:#00a84d;--l3:#ef7c1c;--l4:#00a5de;--l5:#996cac;--l6:#cd7c2f;--l7:#747f00;--l9:#bdb092}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.top{border-bottom:4px solid var(--navy)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.lb{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;color:#fff;font-weight:700;font-size:13px;line-height:1}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.12;letter-spacing:-.02em;font-weight:800;margin:0 0 14px}
+.lead{font-size:clamp(18px,2.2vw,21px);font-weight:500;line-height:1.6;max-width:860px;margin:0 0 6px}
+.lead b{color:var(--navy)}
+.meta{color:var(--ink3);font-size:14px;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:26px}
+.kpis div{padding:14px 16px;border-right:1px solid var(--line)}
+.kpis b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.kpis span{font-size:14px;color:var(--ink2)}
+h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;line-height:1.3;margin:0 0 6px;font-weight:800}
+h2 .no{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:3px solid var(--navy);color:var(--navy);font-size:15px;margin-right:10px;vertical-align:4px}
+.sub{color:var(--ink2);margin:0 0 18px;max-width:780px}
+section+section{border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+.mx{width:100%;border-collapse:separate;border-spacing:6px;min-width:620px}
+.mx th{font-size:14px;color:var(--ink2);font-weight:500;text-align:left;padding:2px 4px}
+.mx td{border-radius:10px;padding:10px 12px;vertical-align:top;font-size:14px;background:var(--same)}
+.mx td.d{background:var(--diff);box-shadow:inset 0 0 0 2px var(--red)}
+.mx td.n{background:var(--soft);color:var(--ink3)}
+.mx td b{display:block;font-size:15px;color:var(--ink)}
+.mx td.d b{color:var(--red)}
+.mx th.case{font-size:15px;color:var(--ink);font-weight:700;white-space:nowrap}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin-top:8px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.bars{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em 3.6em;gap:10px;align-items:center;font-size:14px}
+.br .nm{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.br .tr{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
+.br .tr i{display:block;height:100%;border-radius:0 4px 4px 0}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.br .p{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+.br.h{color:var(--ink3);font-size:13px}
+.gap{color:var(--ink3);font-size:13px;padding:2px 0 2px 2px}
+.rng{display:grid;gap:7px}
+.rr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.rr .tr{position:relative;height:16px}
+.rr .tr::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--line)}
+.rr .tr i{position:absolute;top:3px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--l1) 35%,transparent)}
+.rr .tr b{position:absolute;top:1px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--l1);border:2px solid var(--bg)}
+.rr .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.axis{display:flex;justify-content:space-between;margin-left:calc(5.5em + 10px);margin-right:calc(3.5em + 10px);font-size:13px;color:var(--ink3)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:4px}
+.stat div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{font-size:26px;font-weight:800;letter-spacing:-.02em;display:block}
+.stat p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.box{background:var(--soft);border-radius:14px;padding:16px 18px;font-size:15px}
+.box h3{margin:0 0 6px;font-size:16px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin:3px 0}
+.formula{font-size:15px;background:var(--soft);border-left:4px solid var(--navy);border-radius:0 10px 10px 0;padding:12px 16px;margin:0 0 12px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{color:var(--ink2);font-weight:500}
+.note{font-size:13px;color:var(--ink3);margin-top:10px}
+footer{color:var(--ink3);font-size:13px}
+@media(max-width:600px){.br{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.6em}.br .p{display:none}.kpis b{font-size:24px}}
+</style>
+
+<header class="band top"><div class="wrap">
+  <div class="badges" id="badges"></div>
+  <h1>지도 앱이 모르는 변수까지<br>읽는 길찾기 · 정리본</h1>
+  <p class="lead">지도 앱이 고르는 '가장 빠른 길'은 대체로 덜 힘든 길과 같았습니다. 하지만 <b>앱이 알려 주는 시간은 실제보다 짧고</b>, 급행이 드문 밤·낮처럼 <b>기다림과 늦을 위험이 큰 시간대에는 덜 힘든 길이 달라집니다.</b></p>
+  <p class="meta">서울 지하철 실시간 데이터 시범 분석 · 수집 2026-11-16 ~ 11-29 (실제 유효 데이터는 평일 약 7일) · 데이터분석 2026 과제</p>
+  <div class="kpis">
+    <div><b>15,008</b><span>열차 운행 궤적</span></div>
+    <div><b>27,639</b><span>시간표 vs 실제 비교</span></div>
+    <div><b>+1.5분</b><span>실제가 시간표보다 늦은 정도 (중앙값)</span></div>
+    <div><b>32%</b><span>3분 이상 늦게 온 열차</span></div>
+    <div><b>6 / 15</b><span>앱과 다른 길이 덜 힘든 조합</span></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2><span class="no">★</span>앱이 고르는 길 vs 덜 힘든 길</h2>
+  <p class="sub">사례 4개 × 시간대 4개. 칸마다 체감 시간이 가장 짧은 경로를 적었습니다. 빨간 칸은 지도 앱이 고를 경로(시간표상 가장 빠름)와 달랐던 경우이고, 괄호 안은 앱 경로보다 덜 힘든 정도와 데이터 오차입니다.</p>
+  <div class="scroll"><table class="mx" id="mx"></table></div>
+  <div class="key"><span><i style="background:var(--same)"></i>앱 선택과 같음</span><span><i style="background:var(--diff);box-shadow:inset 0 0 0 2px var(--red)"></i>앱 선택과 다름</span><span><i style="background:var(--soft)"></i>비교할 경로가 하나뿐</span></div>
+  <p class="note">차이가 데이터 오차보다 확실히 큰 경우는 빨간 칸 6개 중 3개(2.9분, 4.0분, 2.7분)입니다. 세 경우 모두 '급행을 기다리기보다 먼저 오는 열차를 타는 쪽'이 덜 힘들었습니다.</p>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2><span class="no">1</span>앱 시간은 실제보다 짧게 잡힌다</h2>
+    <p class="sub">같은 열차번호의 시간표 도착 시각과 실제로 역에 들어온 시각의 차이입니다. 1호선 도심 구간과 2·4호선 사당이 크고, 9·5·6호선은 1분 안팎이었습니다.</p>
+    <div class="br h"><span>역</span><span>실제 − 시간표 (중앙값)</span><span class="v" style="font-weight:400">분</span><span class="p">3분↑</span></div>
+    <div class="bars" id="late"></div>
+    <p class="note">전체 39곳 중 상위 10곳과 하위 5곳. 실제 시각은 열차가 역에 '진입한' 순간이라 정차 기준 시간표보다 30초쯤 일찍 잡히므로, 실제 지연은 이보다 조금 더 큽니다.</p>
+  </div>
+  <div>
+    <h3 style="margin:4px 0 8px;font-size:18px">네이버 지도와 비교 (직접 조회한 값)</h3>
+    <table class="t">
+      <tr><th>구간</th><th>결과</th></tr>
+      <tr><td>2호선 신도림→강남</td><td>출근(08시) 실제가 <b>5.1분 더 걸림</b>, 10번 중 1번은 35분. 낮에는 거의 같음</td></tr>
+      <tr><td>4호선 구간</td><td>실제가 3.6~4.1분 더 걸림</td></tr>
+      <tr><td>9호선 급행·1호선 급행</td><td>거의 같음</td></tr>
+    </table>
+    <div class="stat" style="margin-top:16px">
+      <div><b>19%</b><p>5분 이상 늦게 온 열차</p></div>
+      <div><b>7.5분</b><p>10번 중 1번은 이만큼 이상 늦음</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2><span class="no">2</span>도착 안내도 완벽하지 않다</h2>
+    <p class="sub">코레일 구간(동암 등)은 "N번째 전역"으로만 안내합니다. 안내를 본 뒤 실제로 열차가 오기까지 걸린 시간입니다. 점은 중앙값, 막대는 빠른·느린 10%를 뺀 범위입니다.</p>
+    <div class="rng" id="nth"></div>
+    <div class="axis" id="nthAxis"></div>
+  </div>
+  <div>
+    <div class="stat">
+      <div><b>58%</b><p>"N분 후" 안내가 ±1분 안에 맞은 비율 (5,372건)</p></div>
+      <div><b>9%</b><p>안내보다 2분 넘게 늦게 온 비율</p></div>
+      <div><b>6~12분</b><p>같은 "3번째 전역" 안내 뒤 실제 대기의 범위</p></div>
+    </div>
+    <p class="note">서울교통공사 구간의 "N분 후" 안내는 대체로 맞지만 3번에 1번은 1분 넘게 어긋납니다. 코레일 구간 안내만 보고는 언제 올지 가늠하기 어렵습니다.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span class="no">3</span>체감 시간은 이렇게 계산했다</h2>
+  <p class="formula"><b>체감 시간</b> = 차내 시간 × 혼잡 가중치 + 평균 대기 × 2 + 환승 보행 × 2 + 환승 1번당 5분 + 늦을 위험(10번 중 1번 걸리는 시간 − 보통 시간)</p>
+  <div class="grid2">
+    <table class="t">
+      <tr><th>요소</th><th>어디서 왔나</th></tr>
+      <tr><td>차내 시간</td><td>수집한 열차 궤적의 실제 소요 시간 중앙값</td></tr>
+      <tr><td>혼잡 가중치</td><td>서울교통공사 칸 혼잡도(30분 단위). 34%까지 1.0, 100%에 1.6, 150%에 2.1</td></tr>
+      <tr><td>평균 대기</td><td>시간표 배차 간격으로 '아무 때나 역에 왔을 때'의 평균</td></tr>
+      <tr><td>환승 보행</td><td>서울교통공사 환승 거리·소요 시간</td></tr>
+      <tr><td>늦을 위험</td><td>대기와 실제 소요 시간을 4,000번 뽑아 본 시뮬레이션</td></tr>
+    </table>
+    <div class="box">
+      <h3>예: 사당 → 시청, 평일 출근</h3>
+      <ul>
+        <li>2호선 한 번에: 40분 동안 혼잡도 68%(칸당 약 55명 서서 감) → <b>체감 약 60분</b></li>
+        <li>4호선 → 서울역 → 1호선: 갈아타도 차내 21분 → <b>체감 약 45분</b></li>
+        <li>여기서는 지도 앱의 추천(4→1호선)이 체감으로도 약 15분 덜 힘듭니다.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span class="no">4</span>비·공연은 '열차 시간'을 거의 바꾸지 않았다</h2>
+  <p class="sub">지도 앱이 모르는 외부 변수로 날씨와 공연·경기를 붙여 봤습니다.</p>
+  <div class="stat">
+    <div><b>21% → 24%</b><p>11/23 약한 비(15~19시): 소요 시간은 그대로, 5분 이상 늦은 비율만 조금 오름</p></div>
+    <div><b>±0.5분</b><p>공연·경기 8건이 끝난 직후 공연장 역 열차 vs 평소 (KBL 농구, 클래식 등 6천 석 이하)</p></div>
+    <div><b>44건</b><p>수집 기간 공연장·경기장 행사. 1만 석 이상 대형 행사는 모두 주말이라 비교 못 함</p></div>
+  </div>
+  <p class="note">이런 변수는 열차 운행보다 승강장·환승 통로의 혼잡(한 대 보내고 다음 열차 타기)에 영향을 줄 가능성이 큽니다. 이번 데이터로는 잴 수 없었습니다.</p>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div class="box">
+    <h3>한계 (시범 분석)</h3>
+    <ul>
+      <li>노트북 대기 모드 때문에 실제 유효 데이터는 평일 약 7일입니다. 주말 데이터는 거의 없습니다.</li>
+      <li>혼잡도는 공식 시간대별 평균값이라 그날의 실제 붐빔과 다를 수 있습니다. 9호선·코레일 구간은 자료가 없어 '보통'으로 계산했습니다.</li>
+      <li>체감 가중치는 문헌값이고 설문으로 검증하지 않았습니다.</li>
+      <li>역 통과 시각은 위치 기록 사이를 추정한 값이라 보통 ±0.6분(실측 검증) 오차가 있습니다.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>다음에 한다면</h3>
+    <ul>
+      <li>설문으로 혼잡·대기·환승 가중치를 다시 맞추기</li>
+      <li>칸별 실시간 혼잡 데이터 붙이기 (9호선 포함)</li>
+      <li>주말·대형 행사 날을 집중 수집해 승강장 혼잡까지 보기</li>
+      <li>출발·도착만 넣으면 후보 경로를 자동으로 만들어 비교하기</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h3 style="margin:0 0 8px;font-size:18px">사용한 데이터</h3>
+  <div class="scroll"><table class="t">
+    <tr><th>데이터</th><th>출처</th><th>쓰임</th></tr>
+    <tr><td>지하철 실시간 열차 위치·도착 안내</td><td>서울 열린데이터광장</td><td>실제 소요 시간, 배차 간격, 안내 정확도</td></tr>
+    <tr><td>역별 시간표</td><td>서울 열린데이터광장</td><td>지도 앱 기준 시간, 평균 대기</td></tr>
+    <tr><td>칸 혼잡도 · 환승 거리</td><td>서울교통공사 (열린데이터광장 · 공공데이터포털)</td><td>혼잡 가중치, 환승 보행</td></tr>
+    <tr><td>시간별 날씨 (ASOS)</td><td>기상청 (공공데이터포털)</td><td>비 온 날 비교</td></tr>
+    <tr><td>공연·경기 일정</td><td>올림픽공원·서울시설공단·세종문화회관·예술의전당·블루스퀘어, 다음 스포츠</td><td>행사 있는 밤 비교</td></tr>
+    <tr><td>네이버 지도 탑승 시간</td><td>직접 조회</td><td>지도 앱과 실제 비교</td></tr>
+  </table></div>
+  <footer style="margin-top:20px">자세한 그래프와 계산은 프로젝트 사이트(web/index.html)와 README에 있습니다.</footer>
+</div></section>
+
+<script>
+{
+const LC = {1:'var(--l1)',2:'var(--l2)',3:'var(--l3)',4:'var(--l4)',5:'var(--l5)',6:'var(--l6)',7:'var(--l7)',9:'var(--l9)'};
+const badge = l => `<span class="lb" style="background:${LC[l]}">${l}</span>`;
+document.getElementById('badges').innerHTML = [1,2,3,4,5,6,7,9].map(badge).join('');
+
+const SLOTS = ['평일 출근 07–09시','평일 낮 12–14시','평일 퇴근 17–19시','평일 밤 20–22시'];
+const MX = [
+  ['통학 · 동암→신촌', 1, [['1호선 급행 → 신도림 → 2호선','체감 67.5분'],['먼저 오는 열차 → 신도림 → 2호선','체감 79.4분'],['1호선 급행 → 신도림 → 2호선','체감 71.2분'],['먼저 오는 열차 → 신도림 → 2호선','2.9분 덜 힘듦 (±1.5)','d']]],
+  ['출근 · 사당→시청', 2, [['4호선 → 서울역 → 1호선','체감 44.8분'],['4호선 → 서울역 → 1호선','체감 44.9분'],['4호선 → 서울역 → 1호선','체감 42.6분'],['2호선 한 번에','4호선 경로 데이터 부족','n']]],
+  ['직장 · 김포공항→여의도', 9, [['9호선 급행만','체감 32.3분'],['9호선 급행만','체감 37.5분'],['9호선 급행만','체감 33.2분'],['9호선 먼저 오는 열차','0.2분 덜 힘듦 (±4.1)','d']]],
+  ['공연 귀가 · 종합운동장→고속터미널', 9, [['9호선 먼저 오는 열차','0.3분 덜 힘듦 (±1.1)','d'],['9호선 먼저 오는 열차','4.0분 덜 힘듦 (±1.9)','d'],['9호선 먼저 오는 열차','0.8분 덜 힘듦 (±1.4)','d'],['9호선 먼저 오는 열차','2.7분 덜 힘듦 (±1.3)','d']]],
+];
+document.getElementById('mx').innerHTML = `<tr><th></th>${SLOTS.map(s => `<th>${s}</th>`).join('')}</tr>` +
+  MX.map(([c, l, cells]) => `<tr><th class="case">${badge(l)} ${c}</th>${cells.map(([r, t, k]) => `<td class="${k || ''}"><b>${r}</b>${t}</td>`).join('')}</tr>`).join('');
+
+const LATE = [[1,'시청',5.0,69],[1,'종로3가',4.8,66],[1,'가산디지털단지',4.6,64],[4,'동대문역사문화공원',4.0,64],[2,'사당',3.6,54],[4,'사당',3.3,54],[2,'교대',3.2,51],[2,'강남',3.0,50],[2,'종합운동장',2.8,49],[3,'교대',2.8,48],
+  null,[5,'여의도',0.7,9],[9,'종합운동장',0.6,3],[9,'고속터미널',0.3,3],[6,'공덕',0.3,1],[9,'여의도',0.2,4]];
+const mx = 5.5;
+document.getElementById('late').innerHTML = LATE.map(r => r ? `<div class="br"><span class="nm">${badge(r[0])}${r[1]}</span><span class="tr"><i style="width:${r[2] / mx * 100}%;background:${LC[r[0]]}"></i></span><span class="v">+${r[2].toFixed(1)}</span><span class="p">${r[3]}%</span></div>` : '<div class="gap">⋯ 중간 24곳 생략</div>').join('');
+
+const NTH = [[2,5.2,3.3,8.6],[3,8.4,6.2,12.2],[4,9.4,6.6,13.0],[5,12.2,9.5,19.2],[6,12.3,8.5,18.7],[7,18.6,12.3,23.8],[8,16.5,10.3,23.2],[9,24.4,18.6,37.3],[10,26.5,15.6,35.5]];
+const top = 40, X = v => v / top * 100;
+document.getElementById('nth').innerHTML = NTH.map(([k, m, a, b]) => `<div class="rr"><span>${k}번째 전역</span><span class="tr"><i style="left:${X(a)}%;width:${X(b) - X(a)}%"></i><b style="left:${X(m)}%"></b></span><span class="v">${m.toFixed(1)}분</span></div>`).join('');
+document.getElementById('nthAxis').innerHTML = [0,10,20,30,40].map(v => `<span>${v}분</span>`).join('');
+}
+</script>
