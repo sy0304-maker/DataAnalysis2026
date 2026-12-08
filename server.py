@@ -203,13 +203,39 @@ def get_place(name):
 
 
 # ---------- 뉴스 ----------
-NEWS_Q = ["지하철 파업", "지하철 준법투쟁", "철도노조 파업", "지하철 지연", "지하철 운행 중단", "전철 지연"]
+NEWS_Q = ["서울 지하철 파업", "서울 지하철 준법투쟁", "서울교통공사 노조", "철도노조 파업", "지하철 지연",
+          "지하철 운행 중단", "전철 지연", "수도권 전철 운행"]
 STRIKE = re.compile(r"파업|준법투쟁|태업|쟁의")
-DELAY = re.compile(r"지연|운행\s*중단|운행\s*차질|멈춰|고장|장애|단전|탈선|사고|운행\s*조정|감축")
+DELAY = re.compile(r"지연|운행\s*중단|운행\s*차질|멈춰|고장|장애|단전|탈선|사고|운행\s*조정|감축|감편")
 END = re.compile(r"철회|타결|종료|끝났|끝내|마무리|정상\s*운행|정상화|복귀")
-LINE_RE = re.compile(r"([1-9])호선|경의중앙선|수인분당선|경춘선|신분당선|공항철도|신림선|우이신설선|경강선|서해선")
+LINE_RE = re.compile(r"(?<![0-9~])([1-9])호선|경의중앙선|수인분당선|경춘선|신분당선|공항철도|신림선|우이신설선|경강선|서해선")
 KORAIL = ["1호선", "3호선", "4호선", "경의중앙선", "수인분당선", "경춘선"]       # 코레일이 운영하는 광역 구간이 있는 노선
 METRO = [f"{i}호선" for i in range(1, 9)]                                      # 서울교통공사
+# 서울 지하철과 관계있는 말 / 다른 지역 이름 (제목에 다른 지역만 나오고 서울·수도권이 없으면 '다른 지역')
+OTHER_RE = re.compile(r"부산|대구|광주|대전|울산|인천|경기도|김포|용인|의정부|세종|창원|천안|김해|양산|경전철|도시철도|GTX|KTX|SRT"
+                      r"|파주|고양|수원|성남|안산|부천|평택|화성|남양주|충청|충남|충북|강원|전북|전남|경북|경남|제주|호남|영남")
+RAIL_RE = re.compile(r"지하철|전철|철도|코레일|호선|열차|교통공사|메트로")              # 지하철·철도 기사만
+FOREIGN_RE = re.compile(r"파리|RER|베이징|중국|일본|도쿄|뉴욕|런던|미국|영국|프랑스|독일|홍콩|대만")
+TOPICS = [("파업", r"파업"), ("준법투쟁", r"준법투쟁|태업"), ("교섭", r"교섭|협상|조정|임단협"), ("철회·타결", END.pattern),
+          ("지연", r"지연|차질"), ("운행 중단", r"운행\s*중단|멈춰|단전"), ("사고·고장", r"사고|고장|장애|탈선"),
+          ("감축 운행", r"감축|감편|운행\s*조정"), ("비상수송", r"비상\s*수송|대체\s*교통|대체\s*인력|증차|셔틀")]
+
+
+def news_chips(title):
+    """제목에서 키워드 칩: 노선(노선 색) + 운영사 + 주제"""
+    chips = [{"t": m, "line": m} for m in sorted({m.group(0) for m in LINE_RE.finditer(title)})]
+    if re.search(r"서울교통공사|서울\s*지하철\s*노조|1~8호선", title):
+        chips.append({"t": "서울교통공사 1~8호선", "op": "metro"})
+    if re.search(r"철도노조|철도\s*파업|철도\s*노조|코레일|광역전철|수도권\s*전철", title):
+        chips.append({"t": "코레일 구간", "op": "korail"})
+    chips += [{"t": t, "topic": t} for t, rx in TOPICS if re.search(rx, title)]
+    return chips
+
+
+def news_region(title):
+    if re.search(r"서울|수도권|서울교통공사", title):
+        return "seoul"
+    return "other" if OTHER_RE.search(title) else "seoul"   # 지역 이름이 없으면 서울(코레일 파업 등) 쪽으로
 
 
 def get_news():
@@ -230,18 +256,20 @@ def get_news():
             seen.add(key)
             when = dt.datetime.strptime(pub[:25], "%a, %d %b %Y %H:%M:%S") + dt.timedelta(hours=9)
             kind = "strike" if STRIKE.search(title) else "delay" if DELAY.search(title) else None
-            if not kind:
+            if not kind or not RAIL_RE.search(title) or FOREIGN_RE.search(title):
                 continue
             lines = sorted({m.group(0) for m in LINE_RE.finditer(title)})
             if re.search(r"철도노조|철도\s*파업|철도\s*노조|코레일|광역전철|수도권\s*전철", title):
                 lines = sorted(set(lines) | set(KORAIL))
             if re.search(r"서울교통공사|서울\s*지하철\s*노조|1~8호선", title):
                 lines = sorted(set(lines) | set(METRO))
+            region = news_region(title)
             items.append({"title": title, "link": link, "src": html.unescape(src.group(1)) if src else "",
-                          "time": when.strftime("%Y-%m-%d %H:%M"), "kind": kind,
-                          "ended": bool(END.search(title)), "lines": lines})
+                          "time": when.strftime("%Y-%m-%d %H:%M"), "kind": kind, "region": region,
+                          "ended": bool(END.search(title)), "lines": lines if region == "seoul" else [],
+                          "chips": news_chips(title)})
     items.sort(key=lambda x: x["time"], reverse=True)
-    return {"items": items[:40], "queries": NEWS_Q}
+    return {"items": items[:80], "queries": NEWS_Q}
 
 
 STATIONS = router.stations()
