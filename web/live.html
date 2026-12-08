@@ -300,8 +300,9 @@ footer .meter .mb i { background: var(--amber); }
   <circle cx="880" cy="112" r="11" fill="#fff" stroke="#15181d" stroke-width="3.5"/><circle cx="880" cy="112" r="4.5" fill="#15181d"/>
   <circle cx="1000" cy="112" r="8" fill="#fff" stroke="#ef7c1c" stroke-width="4"/>
   <!-- 승강장: 방면 표지판, 시계, 기다리는 사람 -->
-  <rect x="40" y="18" width="150" height="30" rx="5" fill="#2b3038"/><rect x="40" y="18" width="7" height="30" fill="#00a84d"/>
-  <text x="122" y="39" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">➜ 서울 방면</text>
+  <clipPath id="signclip"><rect x="40" y="18" width="150" height="30" rx="6"/></clipPath>
+  <g clip-path="url(#signclip)"><rect x="40" y="18" width="150" height="30" fill="#2c3d58"/><rect x="40" y="18" width="8" height="30" fill="#00a84d"/></g>
+  <text x="119" y="38.5" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">서울 방면 ➜</text>
   <line x1="115" y1="48" x2="115" y2="60" stroke="#15181d" stroke-width="3"/>
   <circle cx="215" cy="40" r="16" fill="#fff" stroke="#15181d" stroke-width="3"/><line x1="215" y1="40" x2="215" y2="30" stroke="#15181d" stroke-width="3" stroke-linecap="round"/><line x1="215" y1="40" x2="223" y2="44" stroke="#ef7c1c" stroke-width="3" stroke-linecap="round"/>
   <circle cx="80" cy="70" r="5.5" fill="#15181d"/><rect x="74" y="78" width="12" height="24" rx="5" fill="#15181d"/><circle cx="150" cy="70" r="5.5" fill="#15181d"/><rect x="144" y="78" width="12" height="24" rx="5" fill="#15181d"/>
