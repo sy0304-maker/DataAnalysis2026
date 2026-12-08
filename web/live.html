@@ -159,7 +159,9 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .livebar .lb-m { flex: 1; min-width: 160px; }
 .livebar .lb-m b { font-size: 17px; display: block; }
 .livebar .lb-m small { color: #c9d0da; font-size: 13px; }
-.livebar .lb-r { font-family: Consolas, monospace; color: var(--amber); font-weight: 800; font-size: 26px; text-shadow: 0 0 10px rgba(255,210,63,.35); white-space: nowrap; }
+.livebar .lb-r { font-family: "D2Coding", Consolas, monospace; color: var(--amber); font-weight: 800; font-size: 38px; line-height: 1; text-shadow: 0 0 10px rgba(255,210,63,.35); white-space: nowrap; }
+.livebar .lb-r small { font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; font-size: 17px; margin: 0 3px; }
+.livebar .lb-r small.soon { font-size: 24px; }
 .lb-note { font-size: 12.5px; color: var(--ink-3); margin: 0 0 6px 4px; }
 .choice { font-weight: 800; font-size: 17px; letter-spacing: -0.02em; margin: 2px 0 0; }
 /* 추천 이유 */
@@ -680,7 +682,7 @@ function liveNote(lv) {
   const { x, e } = lv;
   return `<div class="livebar"><div class="lb-l"><span class="dotlive"></span>지금 ${esc(CTX.from)}역</div>
     <div class="lb-m"><b>${esc(x.end)}행${x.kind === '급행' ? ' 급행' : ''}</b><small>${esc(x.msg)}</small></div>
-    <div class="lb-r">${e.med < 0.6 ? '곧 도착' : `약 ${r0(e.med)}분 뒤`}</div></div>
+    <div class="lb-r">${e.med < 0.6 ? '<small class="soon">곧 도착</small>' : `<small>약</small>${r0(e.med)}<small>분 뒤</small>`}</div></div>
 `;
 }
 function render() {
