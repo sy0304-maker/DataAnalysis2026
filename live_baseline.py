@@ -1,11 +1,12 @@
-"""실시간 사이트(web/live.html)가 쓰는 '평소 기준값' 만들기 → web/live/baseline.json
+"""실시간 사이트(web/live.html)가 근거 설명에 쓰는 시범 조사 요약 → web/live/baseline.json
+(경로 계산에는 쓰지 않음. 계산은 router.py 가 공식 시간표로 함)
 
     py live_baseline.py
 
 1. 노선별 평소 운행 열차 수: 시범 수집(2026-11-16~24, 준법투쟁 전)의 열차 위치 스냅샷마다
    노선 위 열차(trainNo) 수를 세고, (노선, 평일/주말, 시) 별 중앙값을 냄.
    → 지금 운행 열차 수와 비교해서 '평소보다 열차가 N% 적다'를 계산 (배차 간격 ≈ 운행 열차 수에 반비례)
-2. 사례 경로 체감 시간 재료: fatigue.py 결과 (사례 4개 × 경로 2~3개 × 시간대)
+2. 노선별 '시간표보다 얼마나 늦게 왔나' (시간표 대비 실제 도착 차이, 중앙값·상위10%)
 3. 도착 안내 보정: "N번째 전역" 안내 뒤 실제 대기(분), "N분 후" 안내의 실제 오차(분) — 역별, 없으면 전체
 """
 import gzip
@@ -75,7 +76,11 @@ if __name__ == "__main__":
             "period": "2026-11-16 ~ 11-24 (준법투쟁 전)",
             "lines": line_counts()}
     D = site_data()
-    data["fatigue"] = D["fatigue"]
+    dl = defaultdict(list)
+    for r in D["tt"]:
+        dl[r["l"]].append(r["dl"])
+        dl["*"].append(r["dl"])
+    data["delay"] = {l: {"med": q(v, .5), "p90": q(v, .9), "late3": round(sum(x >= 3 for x in v) / len(v), 2), "n": len(v)} for l, v in dl.items()}
     data["board"] = board_calib(D)
     (OUT / "baseline.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     for line, v in data["lines"].items():

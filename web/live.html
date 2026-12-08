@@ -3,655 +3,671 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>지도 앱이 모르는 변수까지 읽는 길찾기 · 실시간</title>
+<title>체감 길찾기</title>
 <style>
 :root {
-  --bg: #fff; --soft: #f5f6f8; --line: #e6e8ec; --ink: #111418; --ink-2: #4b5260; --ink-3: #8a919e;
-  --navy: #0052a4; --red: #e5332a; --amber: #ffb000; --board: #15181d; --board-2: #22262d;
+  --bg: #fff; --soft: #f4f5f7; --line: #e4e6ea; --ink: #15181d; --ink-2: #505866; --ink-3: #8a919e;
+  --navy: #0052a4; --navy-soft: #eaf1fa; --red: #d93025; --amber: #ffb000; --board: #16191f; --board-2: #262a32;
   --l1001: #0052a4; --l1002: #00a84d; --l1003: #ef7c1c; --l1004: #00a5de; --l1005: #996cac;
   --l1006: #cd7c2f; --l1007: #747f00; --l1008: #e6186c; --l1009: #bdb092; --l1063: #77c4a3;
-  --c-free: #2e9e5b; --c-norm: #d9a400; --c-busy: #ef7c1c; --c-full: #e5332a;
+  --c-free: #2e9e5b; --c-norm: #d9a400; --c-busy: #ef7c1c; --c-full: #d93025;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55;
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 16px;
   font-family: Pretendard, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 80px; }
-button, select, input { font: inherit; }
-small { color: var(--ink-3); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+button, select, input { font: inherit; color: inherit; }
 a { color: var(--navy); }
-
-/* 경고 띠 */
-#alert { display: none; background: var(--red); color: #fff; }
-#alert.on { display: block; }
-#alert .wrap { padding: 12px 20px; display: flex; gap: 12px; align-items: flex-start; }
-#alert .ic { font-size: 20px; line-height: 1.2; }
-#alert b { font-weight: 800; }
-#alert .more { margin-left: auto; color: #fff; white-space: nowrap; font-size: 13px; text-decoration: underline; cursor: pointer; background: none; border: 0; }
-#alert .sub { font-size: 13px; opacity: .92; }
+.muted { color: var(--ink-3); }
+.hide { display: none !important; }
 
 /* 상단 */
-.top { display: flex; align-items: center; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.brand { font-weight: 800; display: flex; gap: 8px; align-items: center; margin-right: auto; }
+header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: 18px; height: 60px; }
+.brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--navy); }
-.clock { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-2); background: var(--soft); padding: 5px 12px; border-radius: 99px; }
-.clock i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c-free); margin-right: 6px; animation: blink 1.6s infinite; }
-@keyframes blink { 50% { opacity: .25; } }
-h1 { font-size: clamp(26px, 4.4vw, 40px); line-height: 1.2; letter-spacing: -0.035em; margin: 22px 0 8px; font-weight: 800; }
-h1 em { font-style: normal; color: var(--navy); }
-.lead { color: var(--ink-2); margin: 0 0 6px; max-width: 760px; }
+nav { display: flex; gap: 2px; overflow-x: auto; }
+nav a { text-decoration: none; color: var(--ink-2); padding: 8px 12px; border-radius: 8px; font-size: 15px; white-space: nowrap; }
+nav a.on { color: var(--navy); background: var(--navy-soft); font-weight: 700; }
+.refresh { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.refresh button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 13px; color: var(--ink-2); }
+.refresh button:hover { border-color: var(--navy); color: var(--navy); }
+@media (max-width: 720px) { .bar { flex-wrap: wrap; height: auto; padding: 10px 0; gap: 8px; } .refresh { margin-left: 0; } }
 
-/* 섹션 */
-section { margin-top: 44px; }
-.sh { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-.sh .no { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--navy); color: var(--navy); font-weight: 800; display: grid; place-items: center; font-size: 14px; flex: none; }
-h2 { font-size: 23px; margin: 0; letter-spacing: -0.025em; }
-.desc { color: var(--ink-2); margin: 0 0 16px 44px; font-size: 15px; max-width: 760px; }
-.card { border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: #fff; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } .desc { margin-left: 0; } }
+/* 경고 */
+#alert { background: rgba(217, 48, 37, 0.08); border-top: 1px solid rgba(217, 48, 37, 0.15); color: #9b1c14; }
+#alert .wrap { display: flex; gap: 10px; align-items: flex-start; padding: 10px 20px; font-size: 14.5px; }
+#alert b { font-weight: 700; }
+#alert .x { margin-left: auto; border: 0; background: none; color: #9b1c14; cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; }
+#alert a { color: #9b1c14; }
 
-/* 고르기 */
-.pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; align-items: center; }
-.pick .lab { font-size: 13px; color: var(--ink-3); width: 64px; flex: none; }
-.pick button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
-.pick button[aria-pressed=true] { border-color: var(--navy); background: var(--navy); color: #fff; }
-.pick select { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; }
+main { padding: 32px 0 80px; }
+h1 { font-size: 30px; letter-spacing: -0.03em; margin: 0 0 6px; }
+.lead { color: var(--ink-2); margin: 0 0 22px; }
+h2 { font-size: 20px; letter-spacing: -0.02em; margin: 0 0 12px; }
+h3 { font-size: 16px; margin: 0 0 10px; }
+.card { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; }
+.gap { height: 16px; }
+
+/* 검색 */
+.search { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 13px; color: var(--ink-3); }
+.field input, .field select { border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 16px; background: #fff; width: 100%; }
+.field input:focus, .field select:focus { outline: 2px solid var(--navy-soft); border-color: var(--navy); }
+.swap { border: 1px solid var(--line); background: #fff; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; margin-top: 22px; }
+.row2 { display: grid; grid-template-columns: 180px 1fr auto; gap: 12px; margin-top: 12px; align-items: end; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { flex: 1; border: 0; background: #fff; padding: 11px 8px; cursor: pointer; font-size: 14.5px; border-left: 1px solid var(--line); white-space: nowrap; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed=true] { background: var(--navy); color: #fff; font-weight: 700; }
+.go { border: 0; background: var(--navy); color: #fff; border-radius: 10px; padding: 12px 22px; font-weight: 700; cursor: pointer; font-size: 16px; }
+.examples { margin-top: 12px; font-size: 14px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.examples button { border: 1px solid var(--line); background: var(--soft); border-radius: 99px; padding: 3px 12px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
+@media (max-width: 720px) { .search { grid-template-columns: 1fr; } .swap { margin: 0 auto; transform: rotate(90deg); } .row2 { grid-template-columns: 1fr; } }
 
 /* 노선 배지 */
-.lb { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 800; flex: none; line-height: 1; }
-.lb.w { width: auto; padding: 0 7px; border-radius: 11px; font-size: 11px; }
+.lb { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; color: #fff; font-size: 12px; font-weight: 800; flex: none; line-height: 1; padding: 0 6px; }
+.lb.x { box-shadow: inset 0 0 0 2px rgba(255,255,255,.85); }
 
-/* 상황 칩 */
-.chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
-.chip { padding: 12px 14px; border-left: 1px solid var(--line); min-width: 0; }
-.chip:first-child { border-left: 0; }
-.chip .k { font-size: 12px; color: var(--ink-3); }
-.chip .v { font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
-.chip .s { font-size: 12px; color: var(--ink-2); }
-@media (max-width: 820px) { .chips { grid-template-columns: 1fr 1fr; } .chip:nth-child(3) { border-left: 0; } .chip:nth-child(n+3) { border-top: 1px solid var(--line); } }
+/* 오늘 상황 */
+.ctx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+.ctx > div { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+.ctx .k { color: var(--ink-3); font-size: 12.5px; }
+.ctx .v { font-weight: 700; font-size: 15.5px; }
+@media (max-width: 720px) { .ctx { grid-template-columns: 1fr; } }
+.lvl { display: inline-block; padding: 1px 9px; border-radius: 99px; color: #fff; font-weight: 700; font-size: 13px; }
 
-/* 경로 카드 */
-.rt { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
-.rt:first-child { border-top: 0; }
-.rt .rk { width: 26px; height: 26px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: var(--ink-2); }
-.rt.best .rk { background: var(--navy); color: #fff; }
-.rt .nm { font-weight: 700; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.tag { font-size: 11px; padding: 1px 8px; border-radius: 99px; background: var(--soft); color: var(--ink-2); font-weight: 600; }
-.tag.red { background: #fde8e7; color: var(--red); }
-.tag.blue { background: #e3edf8; color: var(--navy); }
-.nums { font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
-.nums b { color: var(--ink); font-size: 15px; }
-.bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: var(--soft); }
-.bar i { display: block; height: 100%; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
-.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-right: 5px; }
-.callout { background: #eef4fb; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
-.why { margin: 0; padding: 0; list-style: none; }
-.why li { padding: 7px 0; border-top: 1px dashed var(--line); font-size: 14.5px; }
-.why li:first-child { border-top: 0; }
-.why li.h { font-weight: 700; }
-.why .ev { display: inline-block; font-size: 11.5px; color: var(--navy); background: #eef4fb; border-radius: 6px; padding: 0 6px; margin-left: 4px; font-family: ui-monospace, Consolas, monospace; }
-.why li.minus { color: var(--ink-2); }
-.why li.warn { color: var(--ink-2); font-size: 13.5px; }
-.btn { border: 1px solid var(--navy); color: var(--navy); background: #fff; border-radius: 10px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
-.btn:hover { background: #eef4fb; }
-.btn.solid { background: var(--navy); color: #fff; }
+/* 추천 */
+.best { border: 2px solid var(--navy); }
+.tagline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.pill { font-size: 12.5px; padding: 2px 10px; border-radius: 99px; background: var(--soft); color: var(--ink-2); font-weight: 600; }
+.pill.blue { background: var(--navy-soft); color: var(--navy); }
+.pill.red { background: rgba(217,48,37,.1); color: var(--red); }
+.path { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; font-size: 17px; }
+.path .arrow { color: var(--ink-3); font-weight: 400; }
+.path .walk { font-size: 13px; color: var(--ink-3); font-weight: 400; }
+.big { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 12px 0 4px; }
+.big b { font-size: 34px; letter-spacing: -0.03em; }
+.big span { color: var(--ink-2); font-size: 15px; }
+/* 타는 방향 */
+.dirs { display: grid; gap: 8px; margin: 16px 0 0; }
+.dirbox { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-radius: 12px; padding: 10px 14px; background: #fff8e6; border: 1px solid #f3d27a; }
+.dirbox .st { font-weight: 700; }
+.dirbox .go-dir { font-size: 18px; font-weight: 800; color: #6b4600; letter-spacing: -0.02em; }
+.dirbox small { color: #8a6a1f; }
+.dir { display: inline-block; background: #fff1c7; color: #6b4600; font-weight: 800; border-radius: 6px; padding: 0 8px; }
+.timeline { list-style: none; padding: 0; margin: 16px 0 0; border-left: 3px solid var(--line); }
+.timeline li { position: relative; padding: 4px 0 12px 18px; font-size: 15px; }
+.timeline li::before { content: ""; position: absolute; left: -7.5px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--c, var(--ink-3)); }
+.timeline .t { font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 8px; }
+.timeline small { color: var(--ink-3); }
+.why { list-style: none; padding: 0; margin: 0; }
+.why li { padding: 10px 0; border-top: 1px solid var(--line); }
+.why li:first-child { border-top: 0; padding-top: 0; }
+.src { display: inline-block; font-size: 12px; color: var(--ink-3); margin-left: 6px; white-space: nowrap; }
+.src::before { content: "· "; }
+.note { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink-2); margin-top: 14px; }
+.note b { color: var(--ink); }
+
+/* 다른 경로 */
+.alt { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 10px; }
+.alt summary { cursor: pointer; list-style: none; }
+.alt summary::-webkit-details-marker { display: none; }
+.alt .top { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.alt .min { font-weight: 800; font-size: 18px; white-space: nowrap; }
+.alt .diff { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
 
 /* 전광판 */
 .board { background: var(--board); color: #e9edf3; border-radius: 14px; padding: 14px 16px; font-variant-numeric: tabular-nums; }
-.board .bh { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
-.board .bh small { color: #8b93a1; margin-left: auto; font-weight: 400; }
-.board .row { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--board-2); }
-.board .row:first-of-type { border-top: 0; }
-.board .to { font-size: 14px; }
-.board .to small { color: #8b93a1; display: block; font-size: 12px; }
-.board .eta { color: var(--amber); font-weight: 800; font-size: 16px; text-align: right; text-shadow: 0 0 8px rgba(255,176,0,.35); }
-.board .eta small { display: block; color: #8b93a1; font-weight: 400; font-size: 11.5px; text-shadow: none; }
-.board .x { color: #ff6b62; font-size: 11px; font-weight: 800; border: 1px solid #ff6b62; border-radius: 4px; padding: 0 4px; margin-left: 6px; }
-.board .empty { color: #8b93a1; font-size: 14px; padding: 8px 0; }
+.board .bh { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; }
+.board .bh small { color: #8b93a1; margin-left: auto; font-weight: 400; font-size: 12px; }
+.board .r { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--board-2); }
+.board .r.mine { background: rgba(255,176,0,.08); margin: 0 -16px; padding: 8px 16px; }
+.board .to { font-size: 14.5px; }
+.board .to small { color: #8b93a1; display: block; font-size: 12.5px; }
+.board .eta { color: var(--amber); font-weight: 800; font-size: 17px; text-align: right; }
+.board .eta small { display: block; color: #8b93a1; font-weight: 400; font-size: 11.5px; }
+.board .xp { color: #ff6b62; font-size: 11px; font-weight: 800; border: 1px solid #ff6b62; border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+.board .me { color: var(--amber); font-size: 11px; font-weight: 800; border: 1px solid var(--amber); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+.board .foot { color: #8b93a1; font-size: 12px; margin-top: 6px; }
+details.how { margin-top: 24px; font-size: 14px; color: var(--ink-2); }
+details.how summary { cursor: pointer; color: var(--ink-3); }
+details.how table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+details.how td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vertical-align: top; }
 
-/* 혼잡 */
-.lvl { display: inline-block; padding: 2px 10px; border-radius: 99px; color: #fff; font-weight: 700; font-size: 13px; }
-.fc { display: flex; gap: 3px; align-items: flex-end; height: 70px; margin-top: 10px; }
-.fc div { flex: 1; border-radius: 3px 3px 0 0; position: relative; min-width: 0; }
-.fcx { display: flex; gap: 3px; font-size: 10.5px; color: var(--ink-3); }
+/* 장소 */
+.fc { display: flex; gap: 4px; align-items: flex-end; height: 80px; margin-top: 14px; }
+.fc div { flex: 1; border-radius: 4px 4px 0 0; min-width: 0; }
+.fcx { display: flex; gap: 4px; font-size: 11px; color: var(--ink-3); margin-top: 4px; }
 .fcx span { flex: 1; text-align: center; min-width: 0; }
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; }
+.kv { display: grid; grid-template-columns: 80px 1fr; gap: 8px 14px; font-size: 15px; margin: 0; }
 .kv dt { color: var(--ink-3); }
 .kv dd { margin: 0; }
-.stns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.stns button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-.stns button[aria-pressed=true] { border-color: var(--ink); }
+.stns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.stns button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px 4px 6px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+.stns button[aria-pressed=true] { border-color: var(--ink); font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
 
-/* 노선 운행 */
-.ln { display: grid; grid-template-columns: 112px 1fr 170px; gap: 12px; align-items: center; padding: 6px 0; font-size: 14px; }
-.ln .tr { height: 12px; background: var(--soft); border-radius: 6px; position: relative; overflow: hidden; }
-.ln .tr i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; }
-.ln .tr b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
-.ln .pc { text-align: right; font-variant-numeric: tabular-nums; }
+/* 노선 */
+.ln { display: grid; grid-template-columns: 150px 1fr 130px; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.ln:first-child { border-top: 0; }
+.ln .tr { height: 10px; background: var(--soft); border-radius: 5px; position: relative; }
+.ln .tr i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
+.ln .tr b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.ln .pc { text-align: right; font-variant-numeric: tabular-nums; line-height: 1.3; }
 
 /* 뉴스 */
-.news li { list-style: none; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
-.news { margin: 0; padding: 0; }
+.news { list-style: none; padding: 0; margin: 0; }
+.news li { padding: 12px 0; border-top: 1px solid var(--line); }
 .news li:first-child { border-top: 0; }
-.news .meta { font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
-.note { font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
-.err { color: var(--red); font-size: 13px; }
-.stale { color: #b07a00; font-size: 12px; }
-footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 13px; color: var(--ink-2); }
-footer table { border-collapse: collapse; width: 100%; }
-footer td { padding: 5px 8px 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
-.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
-.toast.on { opacity: 1; }
+.news .meta { font-size: 13px; color: var(--ink-3); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.err { color: var(--red); }
+.stale { color: #a06a00; font-size: 13px; margin-bottom: 8px; }
+.loading { color: var(--ink-3); padding: 20px 0; }
+footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 13px; color: var(--ink-3); }
 </style>
 </head>
 <body>
-<div id="alert" role="alert"><div class="wrap"><span class="ic">⚠️</span><div id="alertText"></div><button class="more" onclick="document.getElementById('sNews').scrollIntoView({behavior:'smooth'})">관련 기사 보기</button></div></div>
-<div class="wrap">
-  <div class="top">
-    <div class="brand"><span class="dot"></span>지도 앱이 모르는 변수까지 읽는 길찾기</div>
-    <span class="clock" id="usage" title="오늘 API 호출 수 / 하루 한도">—</span>
-    <span class="clock"><i></i><span id="clock">—</span></span>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="dot"></span>체감 길찾기</div>
+    <nav id="nav">
+      <a href="#route" data-v="route">길찾기</a>
+      <a href="#place" data-v="place">장소 혼잡</a>
+      <a href="#lines" data-v="lines">운행 현황</a>
+      <a href="#news" data-v="news">지하철 소식</a>
+    </nav>
+    <div class="refresh"><span id="cd">—</span><button id="btnRefresh" title="실시간 정보 다시 불러오기">새로고침</button></div>
   </div>
-  <h1>지금 이 시간, <em>왜 붐비고 왜 늦는지</em>까지 보고 고르는 길</h1>
-  <p class="lead">실시간 열차 도착·운행 열차 수, 서울시 장소별 혼잡도·날씨·행사, 파업·지연 뉴스를 한 화면에 모으고, 직접 수집한 데이터로 보정한 <b>체감 시간</b>으로 경로를 비교합니다. 추천 이유에는 모두 근거 변수를 붙입니다.</p>
+  <div id="alert" class="hide"><div class="wrap"><span>⚠️</span><div id="alertText"></div><button class="x" id="alertX" aria-label="닫기">×</button></div></div>
+</header>
 
-  <!-- ① 경로 -->
-  <section id="sRoute">
-    <div class="sh"><span class="no">1</span><h2>오늘 경로 고르기</h2></div>
-    <p class="desc">출발·도착, 시각, 선호를 고르면 그 시각의 배차·혼잡·지연 가능성·날씨·운행 상황을 모아 경로별 체감 시간을 계산해요.</p>
-    <div class="card">
-      <div class="pick" id="pCase"><span class="lab">경로</span></div>
-      <div class="pick" id="pTime"><span class="lab">출발</span></div>
-      <div class="pick" id="pPref"><span class="lab">선호</span></div>
-      <div class="chips" id="ctx"></div>
-      <div class="grid2">
-        <div>
-          <div class="callout" id="callout">불러오는 중…</div>
-          <div id="routes"></div>
-          <div class="legend" id="legend"></div>
-        </div>
-        <div>
-          <ul class="why" id="why"></ul>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-            <button class="btn" id="btnClaude">Claude에게 설명 요청 (질문 복사)</button>
-            <button class="btn" id="btnVars">변수 표 보기</button>
-          </div>
-          <pre id="vars" style="display:none;white-space:pre-wrap;font-size:12px;background:var(--soft);padding:12px;border-radius:10px;margin-top:10px"></pre>
-          <div id="liveBoard" style="margin-top:16px"></div>
-        </div>
+<main class="wrap">
+  <!-- 길찾기 -->
+  <section id="v-route">
+    <h1>어디로 가세요?</h1>
+    <p class="lead">공식 시간표와 실시간 정보로 기다림·갈아타기·혼잡까지 따져서 덜 힘든 길을 골라 드려요. (서울 지하철 1~9호선)</p>
+    <form class="card" id="form" autocomplete="off">
+      <div class="search">
+        <div class="field"><label for="from">출발역</label><input id="from" list="stList" placeholder="예: 동암" required></div>
+        <button type="button" class="swap" id="swap" title="출발·도착 바꾸기">⇄</button>
+        <div class="field"><label for="to">도착역</label><input id="to" list="stList" placeholder="예: 신촌" required></div>
       </div>
-      <p class="note" id="routeNote"></p>
-    </div>
-  </section>
-
-  <!-- ② 장소 -->
-  <section id="sPlace">
-    <div class="sh"><span class="no">2</span><h2>장소 상황판 · 서울 120곳</h2></div>
-    <p class="desc">서울시 실시간 도시데이터로 지금 사람이 얼마나 몰렸는지, 앞으로 12시간 예측, 날씨, 행사·사고, 주변 역 열차를 함께 봐요.</p>
-    <div class="card">
-      <div class="pick"><span class="lab">장소</span>
-        <input id="placeQ" list="placeList" placeholder="장소 검색 (예: 강남역, 고척돔)" style="border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:240px">
-        <datalist id="placeList"></datalist>
-        <select id="placeSel"></select>
+      <datalist id="stList"></datalist>
+      <div class="row2">
+        <div class="field"><label for="when">출발 시각</label><select id="when"></select></div>
+        <div class="field"><label>무엇이 중요한가요?</label>
+          <div class="seg" id="pref">
+            <button type="button" data-v="base" aria-pressed="true">균형</button>
+            <button type="button" data-v="xfer">덜 갈아타기</button>
+            <button type="button" data-v="seat">덜 붐비기</button>
+            <button type="button" data-v="ontime">늦지 않기</button>
+          </div></div>
+        <button class="go" type="submit">길 찾기</button>
       </div>
-      <div class="grid2" id="place"></div>
+      <div class="examples">예시 <span id="ex"></span></div>
+    </form>
+    <div id="result"></div>
+  </section>
+
+  <!-- 장소 -->
+  <section id="v-place" class="hide">
+    <h1>장소 혼잡</h1>
+    <p class="lead">서울시 실시간 도시데이터로 120곳의 지금 붐비는 정도와 앞으로 12시간 예측, 날씨, 행사, 주변 역 열차를 보여 드려요.</p>
+    <div class="card">
+      <div class="field" style="max-width:420px"><label for="placeQ">장소</label><input id="placeQ" list="placeList" placeholder="예: 강남역, 고척돔, 여의도"></div>
+      <datalist id="placeList"></datalist>
+      <div class="examples" id="placeEx"></div>
     </div>
+    <div class="gap"></div>
+    <div id="place"></div>
   </section>
 
-  <!-- ③ 노선 -->
-  <section id="sLines">
-    <div class="sh"><span class="no">3</span><h2>노선 운행 현황 · 지금 vs 평소</h2></div>
-    <p class="desc">지금 노선 위를 달리는 열차 수를, 준법투쟁 전 시범 수집(11/16~24) 때 같은 요일·시각의 평소 값과 비교해요. 열차가 적으면 배차 간격이 그만큼 길어져요.</p>
-    <div class="card"><div id="lines">불러오는 중…</div><p class="note" id="linesNote"></p></div>
+  <!-- 운행 -->
+  <section id="v-lines" class="hide">
+    <h1>운행 현황</h1>
+    <p class="lead">지금 노선 위를 달리는 열차 수를 공식 시간표상 운행해야 할 열차 수와 비교해요. 열차가 적으면 그만큼 오래 기다려요.</p>
+    <div class="card" id="lines"><div class="loading">불러오는 중…</div></div>
+    <p class="muted" id="linesNote" style="font-size:13.5px"></p>
   </section>
 
-  <!-- ④ 뉴스 -->
-  <section id="sNews">
-    <div class="sh"><span class="no">4</span><h2>지하철 소식 · 파업·지연</h2></div>
-    <p class="desc">최근 3일 뉴스 제목에서 파업·준법투쟁·지연·운행 중단 같은 단어와 노선 이름을 찾아 분류해요. 제목만 보고 분류하므로 원문을 꼭 확인하세요.</p>
-    <div class="card"><ul class="news" id="news"><li>불러오는 중…</li></ul></div>
+  <!-- 뉴스 -->
+  <section id="v-news" class="hide">
+    <h1>지하철 소식</h1>
+    <p class="lead">최근 3일 뉴스 제목에서 파업·준법투쟁·지연·운행 중단 같은 말과 노선 이름을 찾아 모았어요. 제목만 보고 분류하니 원문을 꼭 확인하세요.</p>
+    <div class="card"><ul class="news" id="news"><li class="loading">불러오는 중…</li></ul></div>
   </section>
+</main>
 
-  <footer>
-    <b>데이터 출처</b>
-    <table>
-      <tr><td>서울 열린데이터광장 · 실시간 지하철 도착정보 / 열차 위치정보</td><td>다음 열차, 노선별 운행 열차 수</td></tr>
-      <tr><td>서울 열린데이터광장 · 서울시 실시간 도시데이터 (120곳)</td><td>장소 혼잡도·12시간 예측, 날씨, 행사, 사고·통제, 주변 역 승하차</td></tr>
-      <tr><td>직접 수집 (2026-11-16~24, 열차 위치·도착 안내 약 7일)</td><td>평소 운행 열차 수, 실제 구간 소요 시간, 도착 안내 오차, 체감 시간 모델</td></tr>
-      <tr><td>서울교통공사 혼잡도·환승 거리 (공공데이터)</td><td>칸 혼잡도(30분 단위 평균), 환승 보행 시간</td></tr>
-      <tr><td>Google 뉴스 RSS (비상업·교육용 표시)</td><td>파업·지연 기사 제목 — 원문은 각 언론사</td></tr>
-    </table>
-    <p class="note">서울 열린데이터광장 키는 하루 호출 한도(약 1,000건)가 있어요. 같은 요청은 서버가 잠시 저장해 다시 쓰고(도착 30초, 운행 현황 10분, 장소 5분, 뉴스 15분), 900회에 닿으면 더 부르지 않고 마지막 값을 보여요. 오른쪽 위에 오늘 사용량이 보여요.</p>
-  </footer>
-</div>
-<div class="toast" id="toast"></div>
+<footer><div class="wrap">
+  데이터: 서울 열린데이터광장(지하철 시간표·실시간 도착·열차 위치·실시간 도시데이터), 서울교통공사(칸 혼잡도·환승 거리), Google 뉴스(기사 제목, 원문은 각 언론사), 직접 한 시범 조사(2026-11-16~24 평일).
+  <span id="usage"></span>
+</div></footer>
 
 <script>
 const $ = id => document.getElementById(id);
 const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const r0 = x => Math.round(x);
 const sum = a => a.reduce((x, y) => x + y, 0);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const LN = { '1001': '1', '1002': '2', '1003': '3', '1004': '4', '1005': '5', '1006': '6', '1007': '7', '1008': '8', '1009': '9', '1063': '경의',
-  '1065': '공항', '1067': '경춘', '1075': '수인', '1077': '신분당', '1081': '경강', '1092': '우이', '1093': '서해', '1094': '신림' };
+const LN = { '1001': '1', '1002': '2', '1003': '3', '1004': '4', '1005': '5', '1006': '6', '1007': '7', '1008': '8', '1009': '9', '1063': '경의중앙',
+  '1065': '공항', '1067': '경춘', '1075': '수인분당', '1077': '신분당', '1081': '경강', '1092': '우이', '1093': '서해', '1094': '신림' };
 const XCOL = { '1065': '#0090d2', '1067': '#0c8e72', '1075': '#f5a200', '1077': '#d4003b', '1081': '#003da5', '1092': '#b7c452', '1093': '#8fc31f', '1094': '#6789ca' };
-const LNAME = { '1001': '1호선', '1002': '2호선', '1003': '3호선', '1004': '4호선', '1005': '5호선', '1006': '6호선', '1007': '7호선', '1008': '8호선', '1009': '9호선', '1063': '경의중앙선' };
-const NAME2ID = Object.fromEntries(Object.entries(LNAME).map(([k, v]) => [v, k]));
-function badge(id, label) {
-  if (!id || !LN[id]) return `<span class="lb w" style="background:#8a919e">${esc(label || id || '?')}</span>`;
-  return `<span class="lb${LN[id].length > 1 ? ' w' : ''}" style="background:${XCOL[id] || `var(--l${id})`}">${LN[id]}</span>`;
-}
-const lineIdFromAny = s => { s = String(s || ''); if (NAME2ID[s]) return NAME2ID[s]; const m = s.match(/^(\d)(호선)?$/); if (m) return '100' + m[1];
+const LNAME = id => /^\d$/.test(LN[id] || '') ? `${LN[id]}호선` : `${LN[id] || id}선`;
+const lineCol = id => XCOL[id] || (LN[id] ? `var(--l${id})` : '#8a919e');
+const badge = (id, label, x) => `<span class="lb${x ? ' x' : ''}" style="background:${lineCol(id)}">${esc(label || LN[id] || '?')}${x ? ' 급행' : ''}</span>`;
+const lineIdFromAny = s => { s = String(s || '').replace(/\s/g, ''); const m = s.match(/^0?(\d)(호선)?$/); if (m) return '100' + m[1];
   const pre = { '경의': '1063', '공항': '1065', '경춘': '1067', '수인': '1075', '분당': '1075', '신분당': '1077', '경강': '1081', '우이': '1092', '서해': '1093', '신림': '1094' };
   for (const [k, v] of Object.entries(pre)) if (s.startsWith(k)) return v; return null; };
 async function api(path) {
   try { const r = await fetch(path); return await r.json(); }
-  catch (e) { return { _error: '서버에 연결하지 못했어요 (py server.py 실행 확인)' }; }
+  catch (e) { return { _error: '서버에 연결하지 못했어요. 터미널에서 py server.py 가 켜져 있는지 확인하세요.' }; }
 }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
 const LVL_COL = { '여유': 'var(--c-free)', '보통': 'var(--c-norm)', '약간 붐빔': 'var(--c-busy)', '붐빔': 'var(--c-full)' };
 const LVL_N = { '여유': 1, '보통': 2, '약간 붐빔': 3, '붐빔': 4 };
-const lvlTag = l => l ? `<span class="lvl" style="background:${LVL_COL[l] || '#8a919e'}">${esc(l)}</span>` : '<small>자료 없음</small>';
-const staleNote = d => d?._stale ? `<div class="stale">⚠ ${/한도 보호/.test(d._stale) ? '오늘 API 호출 한도에 가까워 새로 부르지 않고' : '실시간 호출 실패,'} ${esc(d._at)}에 받은 값을 보여요</div>` : '';
+const lvlTag = l => l ? `<span class="lvl" style="background:${LVL_COL[l] || '#8a919e'}">${esc(l)}</span>` : '<span class="muted">자료 없음</span>';
+const staleNote = d => d?._stale ? `<div class="stale">⚠ ${/한도 보호/.test(d._stale) ? '오늘 API 호출 한도에 가까워 새로 부르지 않고' : '실시간 정보를 받지 못해'} ${esc(d._at)}에 받은 정보를 보여 드려요.</div>` : '';
+const src = s => `<span class="src">${esc(s)}</span>`;
+const DAY = ['일', '월', '화', '수', '목', '금', '토'];
+
+let B = null, NEWS = null, LINES = null, PLACES = [], STATIONS = [], ARR = {}, PLACE_CACHE = {};
+const S = { pref: 'base', last: null };
+
+// ---------- 화면 전환 ----------
+function show() {
+  const v = (location.hash || '#route').slice(1);
+  ['route', 'place', 'lines', 'news'].forEach(k => $('v-' + k).classList.toggle('hide', k !== v));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  if (v === 'place' && !$('place').innerHTML) drawPlace();
+}
+window.addEventListener('hashchange', show);
+
+// ---------- 새로고침 ----------
+const REFRESH = 120;
+let left = REFRESH;
+function tickCd() {
+  left--;
+  if (left <= 0) refreshLive();
+  $('cd').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} 뒤 자동 새로고침`;
+}
+async function refreshLive() {
+  left = REFRESH;
+  ARR = {};
+  [LINES, NEWS] = await Promise.all([api('/api/lines'), api('/api/news')]);
+  drawLines(); drawNews();
+  if (S.last) runRoute(false);
+  if (!$('v-place').classList.contains('hide')) { PLACE_CACHE = {}; drawPlace(); }
+  drawUsage();
+}
+$('btnRefresh').onclick = () => { $('cd').textContent = '불러오는 중…'; refreshLive(); };
 async function drawUsage() {
   const u = await api('/api/usage');
   if (!u?.items) return;
-  $('usage').innerHTML = u.items.filter(x => x.limit).map(x => {
-    const r = x.used / x.limit, col = r >= 0.9 ? 'var(--red)' : r >= 0.7 ? 'var(--c-busy)' : 'var(--ink-2)';
-    return `${esc(x.name.replace('서울 ', ''))} <b style="color:${col}">${x.used}</b>/${x.limit.toLocaleString()}회`;
-  }).join(' · ');
+  $('usage').textContent = ' 오늘 API 사용: ' + u.items.filter(x => x.limit).map(x => `${x.name} ${x.used}/${x.limit.toLocaleString()}회`).join(', ') + ' (하루 한도를 넘지 않게 900회에서 멈춰요)';
 }
 
-// ---------- 상태 ----------
-let B = null, NEWS = null, LINES = null;
-const S = { caseId: 'school', when: 'now', pref: 'base' };
-
-// ---------- 사례 경로: 실시간 연결 정보 ----------
-// from: 도착정보 API 역 이름, dir: 첫 구간 열차의 '○○방면'(다음 역), endNot: 이 경로로 못 가는 종착역
-const CASE_LIVE = {
-  school:  { from: '동암', fromPlace: null, via: '신도림역', toPlace: '신촌·이대역',
-             r: { exp: { dir: ['백운'], kind: '급행' }, any: { dir: ['백운'] }, cityhall: { dir: ['백운'], endNot: ['용산', '구로', '영등포', '신도림', '서울', '서울역', '광명'] } } },
-  office:  { from: '사당', fromPlace: '사당역', via: null, toPlace: '광화문·덕수궁',
-             r: { l2: { dir: ['낙성대'] }, l4l1: { dir: ['총신대', '이수'] } } },
-  gimpo:   { from: '김포공항', fromPlace: '김포공항', via: null, toPlace: '여의도',
-             r: { exp: { dir: ['마곡나루'], kind: '급행' }, any: { dir: ['공항시장', '마곡나루'] }, l5: { dir: ['송정'] } } },
-  concert: { from: '종합운동장', fromPlace: '잠실종합운동장', via: null, toPlace: '고속터미널역',
-             r: { exp: { dir: ['봉은사'], kind: '급행' }, any: { dir: ['봉은사'] }, l2l3: { dir: ['삼성'] } } },
-};
+// ---------- 길찾기 ----------
 const PREF = {
-  base:   { name: '기본', crowd: 1, wait: 2, walk: 2, xfer: 5, risk: 1 },
-  xfer:   { name: '환승 적게', crowd: 1, wait: 2, walk: 3, xfer: 12, risk: 1 },
-  seat:   { name: '앉아 가기', crowd: 2.5, wait: 2, walk: 2, xfer: 5, risk: 1 },
-  ontime: { name: '꼭 제시간', crowd: 1, wait: 2, walk: 2, xfer: 5, risk: 3 },
+  base:   { name: '균형',       crowd: 1,   wait: 2, walk: 2, xfer: 5,  risk: 1 },
+  xfer:   { name: '덜 갈아타기', crowd: 1,   wait: 2, walk: 3, xfer: 12, risk: 1 },
+  seat:   { name: '덜 붐비기',   crowd: 2.5, wait: 2, walk: 2, xfer: 5,  risk: 1 },
+  ontime: { name: '늦지 않기',   crowd: 1,   wait: 2, walk: 2, xfer: 5,  risk: 3 },
 };
-const PARTS = [
-  ['ride', '차내 시간', '#1f65b4'], ['crowd', '혼잡 추가', '#86b1e0'], ['wait', '기다림', '#e8a33d'],
-  ['cut', '운행 감축', '#e5332a'], ['xfer', '갈아타기', '#7a5bb8'], ['risk', '늦을 위험', '#b3b9c4'],
-];
-
-// ---------- 시각 ----------
+const hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+function fillWhen() {
+  const now = new Date(), opts = [['now', '지금 출발']];
+  for (const m of [10, 20, 30]) { const d = new Date(now.getTime() + m * 60e3); opts.push([hm(d), `${m}분 뒤 (${hm(d)})`]); }
+  const d0 = new Date(now); d0.setMinutes(0, 0, 0);
+  for (let h = 1; h <= 14; h++) { const d = new Date(d0.getTime() + h * 3600e3); opts.push([hm(d), `${d.getDate() !== now.getDate() ? '내일 ' : ''}${d.getHours()}시`]); }
+  const cur = $('when').value;
+  $('when').innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  if (cur && opts.some(o => o[0] === cur)) $('when').value = cur;
+}
 function whenDate() {
-  const d = new Date();
-  if (S.when === 'now') return d;
-  d.setMinutes(0, 0, 0); d.setHours(d.getHours() + Number(S.when)); return d;
+  const v = $('when').value, d = new Date();
+  if (v === 'now') return d;
+  const [h, m] = v.split(':').map(Number), x = new Date(d); x.setHours(h, m, 0, 0);
+  if (x < d - 3600e3) x.setDate(x.getDate() + 1);
+  return x;
 }
-const DAY = ['일', '월', '화', '수', '목', '금', '토'];
-const fmtWhen = d => `${d.getMonth() + 1}/${d.getDate()}(${DAY[d.getDay()]}) ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-function slotFor(d) {
-  const h = d.getHours(), we = d.getDay() === 0 || d.getDay() === 6;
-  if (we) return h < 17 ? 'we_day' : 'we_eve';
-  return h < 10 ? 'wd_am' : h < 16 ? 'wd_mid' : h < 20 ? 'wd_pm' : 'wd_night';
-}
-const SLOT_NAME = { wd_am: '평일 출근 07–09시', wd_mid: '평일 낮 12–14시', wd_pm: '평일 퇴근 17–19시', wd_night: '평일 밤 20–22시', we_day: '주말 낮', we_eve: '주말 저녁' };
-const SLOT_ORDER = ['wd_am', 'wd_mid', 'wd_pm', 'wd_night', 'we_day', 'we_eve'];
-function pickSlot(c, want) {
-  const ok = s => c.routes.some(r => r.slots[s]);
-  if (ok(want)) return { slot: want, sub: false };
-  const alt = { we_day: ['wd_mid', 'wd_pm'], we_eve: ['wd_night', 'wd_pm'], wd_mid: ['wd_pm', 'wd_night', 'wd_am'], wd_night: ['wd_pm', 'wd_mid'], wd_am: ['wd_pm'], wd_pm: ['wd_am'] }[want] || SLOT_ORDER;
-  for (const s of [...alt, ...SLOT_ORDER]) if (ok(s)) return { slot: s, sub: true };
-  return { slot: null, sub: true };
-}
+const EXAMPLES = [['동암', '신촌'], ['사당', '시청'], ['김포공항', '여의도'], ['종합운동장', '고속터미널'], ['노원', '강남']];
+$('ex').innerHTML = EXAMPLES.map(([a, b]) => `<button type="button" data-a="${a}" data-b="${b}">${a} → ${b}</button>`).join(' ');
+$('ex').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('from').value = b.dataset.a; $('to').value = b.dataset.b; runRoute(true); };
+$('swap').onclick = () => { [$('from').value, $('to').value] = [$('to').value, $('from').value]; if (S.last) runRoute(true); };
+$('pref').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.pref = b.dataset.v;
+  $('pref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (S.last && ROUTE) render(); };
+$('when').onchange = () => { if (S.last) runRoute(true); };
+$('form').onsubmit = e => { e.preventDefault(); runRoute(true); };
 
-// ---------- 도착 안내 → 예상 대기 (수집 데이터로 보정) ----------
-function estWait(row, station) {
-  const nth = B.board.nth, eta = B.board.eta;
-  const m = String(row.msg || '');
-  if (row.sec > 0) {
-    const e = eta[station] || eta['*'];
-    return { med: Math.max(0, row.sec / 60 + e.med), p90: Math.max(0, row.sec / 60 + e.p90), how: `"${Math.round(row.sec / 60)}분 후" 안내 + 이 역 안내 오차 보정(중앙 ${e.med >= 0 ? '+' : ''}${e.med}분)` };
-  }
-  let k = null;
-  const mk = m.match(/\[(\d+)\]번째 전역/); if (mk) k = Number(mk[1]);
-  const mm = m.match(/(\d+)분\s*(\d+)?초?\s*후/);
-  if (mm) { const v = Number(mm[1]) + (Number(mm[2] || 0) / 60); return { med: v, p90: v + 2, how: `"${mm[1]}분 후" 안내` }; }
-  if (/진입|도착/.test(m) && !/전역/.test(m)) return { med: 0, p90: 0.5, how: '역에 도착·진입 중' };
-  if (k == null && /전역/.test(m)) k = 1;   // '전역 도착·출발' = 1번째 전역
-  if (k == null) return null;
-  const c = nth[`${station}|${k}`] || nth[`*|${k}`];
-  if (c) return { med: c.med, p90: c.p90, how: `"${k}번째 전역" 안내 → 수집 데이터상 실제 대기 중앙 ${c.med}분` };
-  return { med: k * 2.2, p90: k * 3, how: `"${k}번째 전역" 안내 (역당 약 2분 가정)` };
+let ROUTE = null, CTX = null;
+const arrName = n => n === '서울역' ? '서울' : n;
+async function runRoute(loud) {
+  const from = $('from').value.trim().replace(/역$/, '') || '', to = $('to').value.trim().replace(/역$/, '');
+  if (!from || !to) return;
+  const fix = n => STATIONS.some(s => s.name === n) ? n : STATIONS.some(s => s.name === n + '역') ? n + '역' : null;
+  const F = fix(from), T = fix(to);
+  for (const [n, v] of [[from, F], [to, T]]) if (!v) { $('result').innerHTML = `<div class="card err" style="margin-top:16px">‘${esc(n)}’역을 찾지 못했어요. 목록에서 골라 주세요. (지금은 1~9호선만 돼요)</div>`; return; }
+  if (loud) $('result').innerHTML = '<div class="loading">시간표를 따라 계산하는 중…</div>';
+  S.last = { from: F, to: T };
+  history.replaceState(null, '', `?from=${encodeURIComponent(F)}&to=${encodeURIComponent(T)}#route`);
+  const d = whenDate(), now = $('when').value === 'now', at = now ? 'now' : $('when').value;
+  const [res, pFrom, pTo] = await Promise.all([
+    api(`/api/route?from=${encodeURIComponent(F)}&to=${encodeURIComponent(T)}&at=${at}`),
+    getPlace(placeFor(F)), getPlace(placeFor(T)),
+  ]);
+  if (now && !ARR[F]) ARR[F] = await api('/api/arrival?station=' + encodeURIComponent(arrName(F)));
+  ROUTE = res;
+  CTX = { d, now, pFrom, pTo, from: F, to: T };
+  render();
 }
-function matchRows(rows, leg, cfg) {
-  return rows.filter(r => r.line === leg.l && (cfg.dir || []).some(d => String(r.to).includes(d + '방면') || String(r.to).includes(d))
-    && (!cfg.kind || r.kind === cfg.kind) && !(cfg.endNot || []).some(e => r.end === e));
+function placeFor(st) {
+  if (!PLACES.length) return null;
+  const s = st.replace(/역$/, '');
+  const exact = PLACES.find(p => p.name === s + '역' || p.name === s);
+  if (exact) return exact.name;
+  const c = PLACES.find(p => p.kind === '역 주변' && p.name.split(/[·()]/).some(x => x.replace(/역$/, '') === s));
+  return c ? c.name : null;
 }
-
-// ---------- 계산 ----------
-let ARR = {};   // 역 → 도착정보
-function lineRatio(lid) {
-  const x = LINES?.lines?.find(l => l.line === lid);
-  if (!x || !x.base || !x.now) return null;
-  return { r: x.now / x.base, now: x.now, base: x.base };
-}
-function weatherAt(place, d) {
-  if (!place || place._error) return null;
-  const w = place.weather; if (!w) return null;
-  if (S.when === 'now') return { temp: Number(w.temp), rain: w.pcp_type && w.pcp_type !== '없음' ? 100 : 0, type: w.pcp_type, txt: w.msg, sens: w.sens, hum: w.hum };
-  const key = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}${String(d.getHours()).padStart(2, '0')}00`;
-  const f = (w.fcst || []).find(x => x.t === key) || (w.fcst || [])[0];
-  return f ? { temp: Number(f.temp), rain: Number(f.rain || 0), type: f.pcp_type, txt: `${f.sky || ''} · 강수확률 ${f.rain}%`, fc: true } : null;
-}
-function congestAt(place, d) {
-  if (!place || place._error) return null;
-  if (S.when === 'now') return { lvl: place.congest, ppl: place.ppl, t: place.ppl_time };
-  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:00`;
-  const f = (place.fcst || []).find(x => x.t === key);
-  return f ? { lvl: f.lvl, ppl: [f.min, f.max], t: f.t, fc: true } : null;
-}
-function badWeather(w) {
-  if (!w) return null;
-  if (w.rain >= 60 || (w.type && w.type !== '없음' && w.type !== '' && w.type !== '-')) return `${w.type && w.type !== '없음' ? w.type : '비·눈 가능성'}${w.rain ? ` (강수 ${w.rain}%)` : ''}`;
-  if (w.temp <= -5) return `강추위 ${w.temp}℃`;
-  if (w.temp >= 30) return `무더위 ${w.temp}℃`;
-  return null;
-}
-
-function compute(c, slot, ctx) {
-  const w = { ...PREF[S.pref] };
-  const bw = badWeather(ctx.weather);
-  if (bw) w.walk *= 1.5;
-  const near = S.when === 'now' || Number(S.when) <= 2;
-  return c.routes.filter(r => r.slots[slot]).map(r => {
-    const v = r.slots[slot], walk = sum(r.walk);
-    const cfg = CASE_LIVE[c.id].r[r.id] || {};
-    let wait = [...v.wait], live = null;
-    // 지금 출발: 첫 구간 대기를 실시간 도착 안내(보정)로 바꿈
-    if (S.when === 'now' && ARR[CASE_LIVE[c.id].from]?.rows) {
-      const rows = matchRows(ARR[CASE_LIVE[c.id].from].rows, r.legs[0], cfg)
-        .map(x => ({ x, e: estWait(x, CASE_LIVE[c.id].from) })).filter(y => y.e).sort((a, b) => a.e.med - b.e.med);
-      if (rows.length) { live = rows[0]; wait[0] = live.e.med; }
-    }
-    // 운행 감축: 지금 열차 수 / 평소 → 나머지 구간 대기를 늘림
-    const cut = r.legs.map((lg, i) => {
-      if (!near) return 0;
-      const lr = lineRatio(lg.l);
-      if (!lr || lr.r >= 0.95) return 0;
-      if (i === 0 && live) return 0;
-      return v.wait[i] * (1 / Math.max(lr.r, 0.4) - 1);
-    });
-    const p = {
-      ride: sum(v.ride),
-      crowd: sum(v.ride.map((x, i) => x * (v.cw[i] - 1) * w.crowd)),
-      wait: sum(wait) * w.wait,
-      cut: sum(cut) * w.wait,
-      xfer: walk * w.walk + (r.legs.length - 1) * w.xfer,
-      risk: Math.max(0, v.p90 - v.p50) * w.risk,
-    };
-    p.total = sum(PARTS.map(([k]) => p[k]));
-    p.app = sum(v.plan.map((x, i) => x ?? v.ride[i])) + walk + sum(v.hw) / 2;
-    const real50 = sum(v.ride) + sum(wait) + sum(cut) + walk;
-    const real90 = real50 + Math.max(0, v.p90 - v.p50);
-    return { r, v, p, w, wait, cut, live, real50, real90, cfg };
-  });
-}
-
-// ---------- 근거 붙은 이유 (grounded-route-explainer 규칙) ----------
-const ev = s => `<span class="ev">[근거: ${esc(s)}]</span>`;
-function reasons(rows, best, app, ctx, slot) {
-  const out = [];
-  if (rows.length < 2) { out.push(`<li class="h">비교할 다른 경로가 이 시간대에는 없어요.</li>`); return out; }
-  const ref = app !== best ? app : rows[1];
-  const A = best.r.name, Bn = ref.r.name;
-  out.push(`<li class="h">추천: ${esc(A)}${app !== best ? ` <span class="tag red">지도 앱 선택과 다름</span>` : ' <span class="tag blue">지도 앱 선택과 같음</span>'}</li>`);
-  out.push(`<li>체감 시간이 ${f1(best.p.total)}분으로 ‘${esc(Bn)}’(${f1(ref.p.total)}분)보다 ${f1(ref.p.total - best.p.total)}분 적어요. 실제 걸리는 시간은 약 ${Math.round(best.real50)}~${Math.round(best.real90)}분이에요. ${ev(`체감시간 A=${f1(best.p.total)}분, B=${f1(ref.p.total)}분; 소요시간 A=${Math.round(best.real50)}~${Math.round(best.real90)}분`)}</li>`);
-  const d = k => ref.p[k] - best.p[k];
-  const say = {
-    ride: g => `열차 안 시간이 ${g ? '짧아요' : '길어요'} (${f1(sum(best.v.ride))}분 vs ${f1(sum(ref.v.ride))}분). ${ev(`차내시간 A=${f1(sum(best.v.ride))}분, B=${f1(sum(ref.v.ride))}분 (실측 중앙값)`)}`,
-    wait: g => `${g ? '덜 기다려요' : '더 기다려요'} (대기 ${f1(sum(best.wait))}분 vs ${f1(sum(ref.wait))}분). ${ev(`대기 A=${best.wait.map(f1).join('·')}분${best.live ? '(첫 구간 실시간)' : ''}, B=${ref.wait.map(f1).join('·')}분${ref.live ? '(첫 구간 실시간)' : ''}; 배차간격 A=${best.v.hw.map(f1).join('·')}분, B=${ref.v.hw.map(f1).join('·')}분`)}`,
-    crowd: g => `${g ? '덜 붐벼요' : '더 붐벼요'}. ${ev(`혼잡도 A=${best.v.crowd.map(x => x == null ? '자료 없음' : Math.round(x) + '%').join('·')}, B=${ref.v.crowd.map(x => x == null ? '자료 없음' : Math.round(x) + '%').join('·')}`)}`,
-    cut: g => `${g ? '운행 감축 영향이 적어요' : '운행 감축 영향을 더 받아요'}. ${ev(`운행 열차 수(지금/평소) ${[...new Set([...best.r.legs, ...ref.r.legs].map(l => l.l))].map(l => { const x = lineRatio(l); return x ? `${LNAME[l]} ${x.now}/${x.base}` : null; }).filter(Boolean).join(', ')}`)}`,
-    xfer: g => `${g ? '갈아타기 부담이 적어요' : '갈아타기 부담이 커요'}. ${ev(`환승횟수 A=${best.r.legs.length - 1}회, B=${ref.r.legs.length - 1}회; 환승이동시간 A=${f1(sum(best.r.walk))}분, B=${f1(sum(ref.r.walk))}분`)}`,
-    risk: g => `늦는 날 편차가 ${g ? '작아요' : '커요'} (10번 중 1번은 +${f1(best.v.p90 - best.v.p50)}분 vs +${f1(ref.v.p90 - ref.v.p50)}분). ${ev(`지연(상위10%−중앙) A=+${f1(best.v.p90 - best.v.p50)}분, B=+${f1(ref.v.p90 - ref.v.p50)}분`)}`,
-  };
-  const ks = PARTS.map(p => p[0]);
-  ks.filter(k => d(k) > 0.3).sort((a, b) => d(b) - d(a)).forEach(k => out.push(`<li>${say[k](true)}</li>`));
-  ks.filter(k => d(k) < -0.3).sort((a, b) => d(a) - d(b)).forEach(k => out.push(`<li class="minus">대신 ${say[k](false)}</li>`));
-  if (best.live) out.push(`<li>지금 ${esc(CASE_LIVE[S.caseId].from)}역 다음 열차: ${esc(best.live.x.to)} · ${esc(best.live.x.msg)} → 약 ${f1(best.live.e.med)}분 뒤 탑승 ${ev(`${best.live.e.how}`)}</li>`);
-  const bw = badWeather(ctx.weather);
-  if (bw) out.push(`<li>${esc(bw)}라서 걷는 구간 가중치를 1.5배로 키웠어요. ${ev(`날씨=${bw}`)}</li>`);
-  if (S.pref !== 'base') out.push(`<li class="warn">선호 ‘${PREF[S.pref].name}’에 맞춰 ${({ xfer: '환승 벌점(5→12분)과 걷기 가중치', seat: '혼잡 가중치(×2.5)', ontime: '늦을 위험 가중치(×3)' })[S.pref]}를 키웠어요. ${ev(`선호=${PREF[S.pref].name}`)}</li>`);
-  const noise = Math.hypot(best.v.ci || 0, ref.v.ci || 0), margin = ref.p.total - best.p.total;
-  out.push(`<li class="warn">${margin <= noise + 0.5 ? `⚖️ 차이(${f1(margin)}분)가 데이터 오차(±${f1(noise)}분)와 비슷해서 사실상 비슷한 경로예요.` : `✅ 차이 ${f1(margin)}분이 데이터 오차 ±${f1(noise)}분보다 커요.`} ${ev(`오차 A=±${best.v.ci}, B=±${ref.v.ci}`)}</li>`);
-  if ([best, ref].some(x => x.v.crowd.some(c => c == null))) out.push(`<li class="warn">9호선·코레일 구간은 칸 혼잡도 자료가 없어 비교하지 않았어요.</li>`);
-  return out;
-}
-
-function varTable(c, rows, ctx, d, slotInfo) {
-  const lines = [];
-  lines.push(`이용시각: ${fmtWhen(d)} (${S.when === 'now' ? '지금 출발' : '예정'})`);
-  lines.push(`요일: ${DAY[d.getDay()]}요일`);
-  lines.push(`선호: ${PREF[S.pref].name}`);
-  if (ctx.weather) lines.push(`날씨(도착지 주변): ${ctx.weather.temp}℃, ${ctx.weather.txt || ''}`);
-  if (ctx.cFrom) lines.push(`혼잡도(출발지 ${CASE_LIVE[c.id].fromPlace}): ${ctx.cFrom.lvl}`);
-  if (ctx.cTo) lines.push(`혼잡도(도착지 ${CASE_LIVE[c.id].toPlace}): ${ctx.cTo.lvl}`);
-  if (ctx.events?.length) lines.push(`행사: ${ctx.events.map(e => e.name).join(', ')}`);
-  if (ctx.alerts?.length) lines.push(`운행 관련 뉴스: ${ctx.alerts.map(a => `${a.title} (${a.time})`).join(' / ')}`);
-  rows.forEach((x, i) => {
-    lines.push(`\n후보${i + 1} ${x.r.name}`);
-    lines.push(`- 수단: 지하철 (${x.r.legs.map(l => LNAME[l.l]).join(' → ')})`);
-    lines.push(`- 소요시간: ${Math.round(x.real50)}~${Math.round(x.real90)}분 (중앙값~상위10%, 직접 수집 데이터)`);
-    lines.push(`- 지도 앱 기준 시간: 약 ${Math.round(x.p.app)}분`);
-    lines.push(`- 환승횟수: ${x.r.legs.length - 1}회`);
-    if (x.r.walk.length) lines.push(`- 환승이동시간: ${x.r.walk.map(f1).join('·')}분`);
-    lines.push(`- 배차간격: ${x.v.hw.map(f1).join('·')}분`);
-    lines.push(`- 열차종류: ${x.r.legs.map(l => l.m === 'exp' ? '급행만' : '먼저 오는 열차').join(' → ')}`);
-    lines.push(`- 혼잡도(칸): ${x.v.crowd.map(v => v == null ? '자료 없음' : Math.round(v) + '%').join('·')}`);
-    lines.push(`- 지연(늦는 날 추가 시간, 상위10%): +${f1(x.v.p90 - x.v.p50)}분`);
-    if (x.live) lines.push(`- 실시간 다음 열차: ${x.live.x.msg} → 약 ${f1(x.live.e.med)}분 뒤`);
-    const cut = x.r.legs.map(l => lineRatio(l.l)).filter(Boolean).map((lr, j) => `${LNAME[x.r.legs[j].l]} 지금 ${lr.now}대/평소 ${lr.base}대`);
-    if (cut.length && (S.when === 'now' || Number(S.when) <= 2)) lines.push(`- 운행 열차 수: ${cut.join(', ')}`);
-  });
-  if (slotInfo.sub) lines.push(`\n참고: 이 시간대 수집 자료가 없어 '${SLOT_NAME[slotInfo.slot]}' 자료로 계산함`);
-  return lines.join('\n');
-}
-
-let PLACE_CACHE = {};
 async function getPlace(name) {
   if (!name) return null;
   if (!PLACE_CACHE[name]) PLACE_CACHE[name] = api('/api/place?name=' + encodeURIComponent(name));
   return PLACE_CACHE[name];
 }
+function congestAt(p, d, now) {
+  if (!p || p._error) return null;
+  if (now) return p.congest;
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:00`;
+  return (p.fcst || []).find(x => x.t === key)?.lvl || null;
+}
+function weatherAt(p, d, now) {
+  if (!p || p._error || !p.weather) return null;
+  const w = p.weather;
+  if (now) return { temp: w.temp, rainy: w.pcp_type && !['없음', '', '-'].includes(w.pcp_type), text: w.msg };
+  const key = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}${String(d.getHours()).padStart(2, '0')}00`;
+  const f = (w.fcst || []).find(x => x.t === key);
+  return f ? { temp: f.temp, rainy: Number(f.rain) >= 60 || !['없음', '', '-'].includes(f.pcp_type || '없음'), text: `${f.sky || ''}, 비 올 확률 ${f.rain}%` } : null;
+}
+const lineState = id => LINES?.lines?.find(x => x.line === id);
+const cutFactor = id => { const s = lineState(id); return s?.ratio && s.ratio < 0.9 ? s.ratio : null; };
 
-async function drawRoute() {
-  const c = B.fatigue.cases.find(x => x.id === S.caseId);
-  const L = CASE_LIVE[c.id];
-  $('pCase').innerHTML = '<span class="lab">경로</span>' + B.fatigue.cases.map(x => `<button data-v="${x.id}" aria-pressed="${x.id === c.id}">${badge(x.routes[0].legs[0].l)}${esc(x.name)}</button>`).join('');
-  const now = new Date();
-  const opts = [['now', '지금']].concat([1, 2, 3, 4, 6, 8, 10, 12].map(h => { const d = new Date(now); d.setMinutes(0); d.setHours(d.getHours() + h); return [String(h), `${d.getDate() !== now.getDate() ? '내일 ' : ''}${d.getHours()}시`]; }));
-  $('pTime').innerHTML = '<span class="lab">출발</span>' + opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${S.when === v}">${t}</button>`).join('');
-  $('pPref').innerHTML = '<span class="lab">선호</span>' + Object.entries(PREF).map(([k, p]) => `<button data-v="${k}" aria-pressed="${S.pref === k}">${p.name}</button>`).join('');
-
-  const d = whenDate();
-  const [pFrom, pTo] = await Promise.all([getPlace(L.fromPlace), getPlace(L.toPlace)]);
-  if (S.when === 'now' && !ARR[L.from]) ARR[L.from] = await api('/api/arrival?station=' + encodeURIComponent(L.from));
-  const lineIds = [...new Set(c.routes.flatMap(r => r.legs.map(l => l.l)))];
-  const lineNames = lineIds.map(l => LNAME[l]);
-  const alerts = (NEWS?.items || []).filter(n => n.kind === 'strike' && !n.ended && n.lines.some(x => lineNames.includes(x))).slice(0, 3);
-  const ctx = {
-    weather: weatherAt(pTo, d) || weatherAt(pFrom, d),
-    cFrom: congestAt(pFrom, d), cTo: congestAt(pTo, d),
-    events: [...(pFrom?.events || []), ...(pTo?.events || [])],
-    alerts,
+function score(r, w, weather) {
+  const bad = weather && (weather.rainy || Number(weather.temp) <= -5 || Number(weather.temp) >= 30);
+  const soon = CTX.now || (CTX.d - new Date()) < 2 * 3600e3;
+  const cut = soon ? sum(r.legs.map(l => { const c = cutFactor(l.l); return c ? l.wait * (1 / c - 1) : 0; })) : 0;
+  const p = {
+    ride: sum(r.legs.map(l => l.ride * (1 + (l.cw - 1) * w.crowd))),
+    wait: (r.wait + cut) * w.wait,
+    xfer: sum(r.walk) * (bad ? w.walk * 1.5 : w.walk) + r.xfer * w.xfer,
+    risk: (r.p90 - r.p50) * w.risk,
   };
-  // 상황 칩
-  const lr = lineIds.map(l => ({ l, x: lineRatio(l) })).filter(o => o.x);
-  const worst = lr.sort((a, b) => a.x.r - b.x.r)[0];
-  const wtxt = ctx.weather ? `${ctx.weather.temp}℃` : '—';
-  $('ctx').innerHTML = `
-    <div class="chip"><div class="k">출발 시각</div><div class="v">${fmtWhen(d)}</div><div class="s">${S.when === 'now' ? '실시간 도착 정보 사용' : '혼잡·날씨는 예측값'}</div></div>
-    <div class="chip"><div class="k">날씨 · ${esc(L.toPlace)}</div><div class="v">${wtxt}</div><div class="s">${esc(ctx.weather?.txt || '자료 없음')}</div></div>
-    <div class="chip"><div class="k">혼잡 · 출발 → 도착 주변</div><div class="v">${ctx.cFrom ? lvlTag(ctx.cFrom.lvl) : '<small>출발지 자료 없음</small>'} → ${ctx.cTo ? lvlTag(ctx.cTo.lvl) : '<small>—</small>'}</div><div class="s">서울시 실시간 도시데이터${S.when === 'now' ? '' : ' 예측'}</div></div>
-    <div class="chip"><div class="k">운행 상황 · 이 경로 노선</div><div class="v">${worst ? `${badge(worst.l)} 평소의 ${Math.round(worst.x.r * 100)}%` : '평소 자료 없음'}</div><div class="s">${alerts.length ? `<span style="color:var(--red)">⚠ 파업·준법투쟁 기사 ${alerts.length}건</span>` : '관련 파업·지연 기사 없음'}</div></div>`;
+  p.total = p.ride + p.wait + p.xfer + p.risk;
+  p.cut = cut;
+  return p;
+}
+const crowdWord = c => c == null ? null : c < 34 ? '앉을 자리가 있는 편' : c < 70 ? '자리는 없지만 여유 있게 서서 가는 정도' : c < 100 ? '꽤 붐비는 정도' : c < 150 ? '사람이 가득 찬 정도' : '몸이 닿을 만큼 붐비는 정도';
+function pathHtml(r) {
+  let s = `<span>${esc(r.legs[0].o)}</span>`;
+  r.legs.forEach((l, i) => {
+    if (i) s += `<span class="arrow">→</span><span>${esc(l.o)}</span><span class="walk">(걷기 ${r0(r.walk[i - 1])}분)</span>`;
+    s += `<span class="arrow">→</span>${badge(l.l, null, l.exp)}`;
+  });
+  return s + `<span class="arrow">→</span><span>${esc(r.legs[r.legs.length - 1].d)}</span>`;
+}
+// 타는 방향: 승강장 표지판의 '○○ 방면'(다음 역) + 알면 행선지
+function dirText(l, live) {
+  const dest = live?.dest || (!l.approx ? l.dest : null);
+  return `${esc(l.next)} 방면${dest ? ` · ${esc(dest)}행` : ''}${l.exp ? ' 급행' : ''}`;
+}
+function dirsHtml(r, firstLive) {
+  return `<div class="dirs">${r.legs.map((l, i) => `<div class="dirbox">${badge(l.l, null, l.exp)}<span class="st">${esc(l.o)}에서</span>
+    <span class="go-dir">➜ ${dirText(l, i === 0 ? firstLive : null)}</span><small>${l.exp ? '급행만 타세요 · ' : ''}${esc(l.d)}까지 ${l.n}개 역</small></div>`).join('')}</div>`;
+}
+function timeline(r, firstLive) {
+  const out = [];
+  r.legs.forEach((l, i) => {
+    if (i) out.push(`<li style="--c:var(--ink-3)"><span class="t"></span>환승 통로 걷기 약 ${r0(r.walk[i - 1])}분</li>`);
+    out.push(`<li style="--c:${lineCol(l.l)}"><span class="t">${l.dep}</span><b>${esc(l.o)}</b>에서 ${LNAME(l.l)} 타기 <span class="dir">${dirText(l, i === 0 ? firstLive : null)}</span><br><small>${l.n}개 역 · 약 ${r0(l.ride)}분${l.exp ? ' · 급행만 타요' : l.train_x ? ' · 이 시각엔 급행이 먼저 와요' : ''}</small></li>`);
+    if (i === r.legs.length - 1) out.push(`<li style="--c:${lineCol(l.l)}"><span class="t">${l.arr}</span><b>${esc(l.d)}</b> 도착</li>`);
+  });
+  return `<ul class="timeline">${out.join('')}</ul>`;
+}
+function reasons(best, ref, weather) {
+  const out = [], a = best.r, b = ref?.r;
+  if (b) {
+    if (b.ride - a.ride >= 1) out.push(`열차 안에 있는 시간이 ${r0(b.ride - a.ride)}분 짧아요 (${r0(a.ride)}분, 다른 길은 ${r0(b.ride)}분).${src('공식 시간표')}`);
+    if (b.wait - a.wait >= 1) out.push(`기다리는 시간이 평균 ${r0(b.wait - a.wait)}분 짧아요. 이 시간대에 열차가 더 자주 와요.${src('공식 시간표')}`);
+    if (a.xfer < b.xfer) out.push(`갈아타기가 ${b.xfer - a.xfer}번 적어요.${src('공식 시간표')}`);
+    else if (a.xfer === b.xfer && a.xfer > 0 && sum(b.walk) - sum(a.walk) >= 1) out.push(`환승할 때 걷는 시간이 ${r0(sum(b.walk) - sum(a.walk))}분 짧아요.${src('서울교통공사 환승 거리')}`);
+    const ca = a.legs.map(l => l.crowd).filter(x => x != null), cb = b.legs.map(l => l.crowd).filter(x => x != null);
+    if (ca.length && cb.length && Math.max(...cb) - Math.max(...ca) >= 15) out.push(`덜 붐벼요. 이 시간 가장 붐비는 구간이 정원의 ${Math.max(...ca)}%로, 다른 길(${Math.max(...cb)}%)보다 여유 있어요.${src('서울교통공사 혼잡도 통계')}`);
+    if ((b.p90 - b.p50) - (a.p90 - a.p50) >= 1.5) out.push(`열차를 아슬아슬하게 놓치는 날에도 덜 늦어요. 늦어도 ${r0(a.p90)}분 안쪽이에요 (다른 길은 ${r0(b.p90)}분).${src('공식 시간표로 30번 계산')}`);
+    const minus = [];
+    if (a.ride - b.ride >= 1) minus.push(`열차는 ${r0(a.ride - b.ride)}분 더 타요`);
+    if (a.wait - b.wait >= 1) minus.push(`${r0(a.wait - b.wait)}분 더 기다려요`);
+    if (a.xfer > b.xfer) minus.push(`${a.xfer - b.xfer}번 더 갈아타요`);
+    if (minus.length) out.push(`<span class="muted">대신 ${minus.join(', ')}.</span>`);
+  }
+  a.legs.filter(l => l.crowd != null && l.crowd >= 70).forEach(l => out.push(`${LNAME(l.l)} ${esc(l.o)}→${esc(l.d)} 구간은 이 시간에 칸이 평균 정원의 ${l.crowd}%로, ${crowdWord(l.crowd)}예요.${src('서울교통공사 혼잡도 통계')}`));
+  if (best.p.cut > 0.3) out.push(`지금 ${a.legs.filter(l => cutFactor(l.l)).map(l => `${LNAME(l.l)} 운행 열차가 시간표의 ${r0(cutFactor(l.l) * 100)}%`).join(', ')}라서 기다림을 늘려 계산했어요.${src('실시간 열차 위치')}`);
+  if (weather?.rainy) out.push(`비·눈 소식이 있어 환승 때 걷는 부담을 더 크게 봤어요.${src('서울시 도시데이터 날씨')}`);
+  if (S.pref !== 'base') out.push(`‘${PREF[S.pref].name}’을 중요하게 보도록 ${({ xfer: '갈아타기', seat: '붐빔', ontime: '늦을 가능성' })[S.pref]}에 더 큰 무게를 뒀어요.`);
+  return out;
+}
+function liveFirst(r) {
+  if (!CTX.now) return null;
+  const data = ARR[CTX.from];
+  if (!data?.rows) return null;
+  const l = r.legs[0];
+  const rows = data.rows.filter(x => x.line === l.l && String(x.to).includes(l.next) && (!l.exp || x.kind === '급행'))
+    .map(x => ({ x, e: estWait(x, arrName(CTX.from)) })).filter(y => y.e).sort((p, q) => p.e.med - q.e.med);
+  return rows.length ? { ...rows[0], dest: rows[0].x.end } : null;
+}
+function liveNote(lv) {
+  if (!lv) return '';
+  const { x, e } = lv;
+  return `<div class="note">🚉 <b>지금 ${esc(CTX.from)}역:</b> ${esc(x.end)}행${x.kind === '급행' ? ' 급행' : ''} 열차가 ${esc(x.msg)} — ${e.med < 0.6 ? '곧 들어와요' : `약 ${r0(e.med)}분 뒤 도착할 것 같아요`}.${src('실시간 도착 정보')}${e.cal ? `<br><small class="muted">‘${esc(e.cal)}’ 안내는 시범 조사 때 실제로 평균 ${f1(e.med)}분 뒤에 왔어요.</small>` : ''}</div>`;
+}
+function evidence(r) {
+  if (!B?.delay) return '';
+  const ls = [...new Set(r.legs.map(l => l.l))].filter(l => B.delay[l]);
+  if (!ls.length) return '';
+  return `<div class="note"><b>참고 · 시범 조사로 본 실제 운행</b><br>${ls.map(l => { const x = B.delay[l];
+    return `${LNAME(l)}은 시간표보다 보통 <b>${f1(x.med)}분</b> 늦게 왔고, 10번 중 1번은 ${r0(x.p90)}분 넘게 늦었어요 (${x.n.toLocaleString()}번 비교).`; }).join('<br>')}
+    <br><small class="muted">2026년 11월 16~24일 평일 약 7일 동안 직접 모은 기록이에요. 기간이 짧아 경로를 고르는 계산에는 넣지 않고 참고로만 보여 드려요.</small></div>`;
+}
+function render() {
+  const res = ROUTE;
+  if (!res || res._error) { $('result').innerHTML = `<div class="card err" style="margin-top:16px">${esc(res?._error || '오류')}</div>`; return; }
+  const w = PREF[S.pref], d = CTX.d;
+  const weather = weatherAt(CTX.pTo, d, CTX.now) || weatherAt(CTX.pFrom, d, CTX.now);
+  const rows = res.routes.map(r => ({ r, p: score(r, w, weather) })).sort((a, b) => a.p.total - b.p.total);
+  const best = rows[0], app = rows.find(x => x.r.app) || rows[0];
+  const ref = app !== best ? app : rows[1];
+  const cF = congestAt(CTX.pFrom, d, CTX.now), cT = congestAt(CTX.pTo, d, CTX.now);
+  const lineIds = [...new Set(res.routes.flatMap(r => r.legs.map(l => l.l)))];
+  const cuts = lineIds.filter(cutFactor);
+  const strike = (NEWS?.items || []).filter(n => n.kind === 'strike' && !n.ended && n.lines.some(x => lineIds.includes(lineIdFromAny(x))));
+  const whenTxt = `${d.getMonth() + 1}/${d.getDate()}(${DAY[d.getDay()]}) ${hm(d)}`;
+  const weekendNote = d.getDay() === 0 || d.getDay() === 6 ? '<div class="note">주말이지만 평일 시간표로 계산했어요. 주말엔 열차 간격이 더 길 수 있어요.</div>' : '';
 
-  const want = slotFor(d), si = pickSlot(c, want);
-  if (!si.slot) { $('routes').innerHTML = '<small>이 경로는 계산할 데이터가 없어요.</small>'; return; }
-  const rows = compute(c, si.slot, ctx).sort((a, b) => a.p.total - b.p.total);
-  const best = rows[0], app = [...rows].sort((a, b) => a.p.app - b.p.app)[0];
-  const max = Math.max(...rows.map(x => x.p.total));
-  $('callout').innerHTML = app === best
-    ? `<b>${esc(best.r.name)}</b> · 체감 ${f1(best.p.total)}분 · 실제 약 ${Math.round(best.real50)}~${Math.round(best.real90)}분<br><small>지도 앱이 고르는 경로(시간표상 가장 빠름)와 같아요</small>`
-    : `<b>${esc(best.r.name)}</b> · 체감 ${f1(best.p.total)}분<br><small>지도 앱은 ‘${esc(app.r.name)}’(앱 ${Math.round(app.p.app)}분)를 고르지만 체감으로는 ${f1(app.p.total - best.p.total)}분 더 힘들어요</small>`;
-  $('routes').innerHTML = rows.map((x, i) => {
-    const legs = x.r.legs.map(l => badge(l.l)).join('<span style="color:var(--ink-3)">›</span>');
-    const tags = (x.r.legs.some(l => l.m === 'exp') ? '<span class="tag red">급행만</span>' : '') + (x === app ? '<span class="tag">지도 앱 선택</span>' : '') + (x.live ? '<span class="tag blue">실시간 반영</span>' : '') + (x.p.cut > 0.05 ? '<span class="tag red">운행 감축 반영</span>' : '');
-    const bar = PARTS.map(([k, , col]) => x.p[k] > 0.05 ? `<i title="${k} ${f1(x.p[k])}분" style="background:${col};width:${x.p[k] / max * 100}%"></i>` : '').join('');
-    return `<div class="rt${i === 0 ? ' best' : ''}"><span class="rk">${i + 1}</span><div>
-      <div class="nm">${legs} ${esc(x.r.name)} ${tags}</div>
-      <div class="nums">체감 <b>${f1(x.p.total)}분</b> · 실제 약 ${Math.round(x.real50)}~${Math.round(x.real90)}분 · 앱 ${Math.round(x.p.app)}분 · 환승 ${x.r.legs.length - 1}회</div>
-      <div class="bar">${bar}</div></div></div>`;
+  const ctx = `<div class="ctx">
+    <div><div class="k">${esc(CTX.from)} 주변 ${CTX.now ? '지금' : hm(d) + ' 예상'}</div><div class="v">${cF ? lvlTag(cF) : '<span class="muted">혼잡 자료 없음</span>'}</div></div>
+    <div><div class="k">${esc(CTX.to)} 주변 · 날씨</div><div class="v">${cT ? lvlTag(cT) + ' ' : ''}${weather ? `${esc(weather.temp)}℃` : ''}</div><div class="muted" style="font-size:12.5px">${esc(weather?.text || '')}</div></div>
+    <div><div class="k">운행 상황</div><div class="v">${cuts.length ? `<span style="color:var(--red)">${cuts.map(LNAME).join(', ')} 열차 적음</span>` : strike.length ? '<span style="color:var(--red)">파업 관련 소식 있음</span>' : '평소대로 운행 중'}</div><div class="muted" style="font-size:12.5px">${strike.length ? `<a href="#news">관련 기사 ${strike.length}건 보기</a>` : '실시간 열차 위치 기준'}</div></div>
+  </div>`;
+
+  const b = best.r, sameApp = app === best, lv = liveFirst(b);
+  const why = (sameApp ? ['지도 앱이 고르는 가장 빠른 길이 기다림·갈아타기·혼잡까지 따져도 가장 덜 힘들어요.']
+    : [`지도 앱은 ‘${esc(app.r.name)}’(지금 출발하면 ${r0(app.r.now_total)}분)을 고르지만, 기다림·갈아타기·혼잡까지 따지면 이 길이 덜 힘들어요.`])
+    .concat(reasons(best, ref, weather))
+    .concat(ref && Math.abs(ref.p.total - best.p.total) < 1.5 ? ['<span class="muted">다음 길과 차이가 크지 않아요. 둘 중 편한 쪽으로 가도 괜찮아요.</span>'] : []);
+  const bestHtml = `<div class="card best">
+    <div class="tagline"><span class="pill blue">추천</span>${sameApp ? '<span class="pill">지도 앱이 고르는 길과 같아요</span>' : '<span class="pill red">지도 앱이 고르는 길과 달라요</span>'}</div>
+    <div class="path">${pathHtml(b)}</div>
+    <div class="big"><b>${r0(b.now_total)}분</b><span>${whenTxt.slice(-5)}에 역 도착 → <b style="color:var(--ink)">${b.now_dep}</b> 열차 → <b style="color:var(--ink)">${b.now_arr}</b> 도착 · 갈아타기 ${b.xfer}번</span></div>
+    <div class="muted" style="font-size:14.5px">출발이 조금 늦어지면 보통 ${r0(b.p50)}분, 열차를 아슬아슬하게 놓치면 ${r0(b.p90)}분까지 걸려요. <small>(앞으로 30분 동안 1분마다 출발해 본 결과)</small></div>
+    ${dirsHtml(b, lv)}
+    ${timeline(b, lv)}
+    ${liveNote(lv)}
+    <h3 style="margin-top:18px">왜 이 길인가요?</h3>
+    <ul class="why">${why.map(x => `<li>${x}</li>`).join('')}</ul>
+    ${evidence(b)}
+    ${weekendNote}
+  </div>`;
+
+  const alts = rows.slice(1).map(x => {
+    const r = x.r, dm = r0(r.now_total - b.now_total), diff = [];
+    diff.push(dm > 0 ? `지금 출발하면 ${dm}분 더 걸려요` : dm < 0 ? `지금 출발하면 ${-dm}분 빨라요` : '지금 출발하면 걸리는 시간은 같아요');
+    if (r.xfer !== b.xfer) diff.push(r.xfer < b.xfer ? `갈아타기 ${b.xfer - r.xfer}번 적어요` : `${r.xfer - b.xfer}번 더 갈아타요`);
+    if (r0(r.wait) !== r0(b.wait)) diff.push(r.wait > b.wait ? `${r0(r.wait - b.wait)}분 더 기다려요` : `${r0(b.wait - r.wait)}분 덜 기다려요`);
+    return `<details class="alt"><summary><div class="top"><div class="path" style="font-size:15px">${pathHtml(r)}</div><div class="min">${r0(r.now_total)}분</div></div>
+      <div class="diff">${r.app ? '<span class="pill">지도 앱 선택</span> ' : ''}${diff.join(' · ')} <span class="muted">· 눌러서 자세히</span></div></summary>
+      <div class="muted" style="margin-top:8px;font-size:14px">${r.now_dep} 출발 → ${r.now_arr} 도착 · 출발이 늦어지면 보통 ${r0(r.p50)}분, 운 나쁘면 ${r0(r.p90)}분</div>${dirsHtml(r, null)}${timeline(r, null)}</details>`;
   }).join('');
-  $('legend').innerHTML = PARTS.map(([, l, col]) => `<span style="--c:${col}">${l}</span>`).join('');
-  $('why').innerHTML = reasons(rows, best, app, ctx, si.slot).join('');
-  const vt = varTable(c, rows, ctx, d, si);
-  $('vars').textContent = vt;
-  $('btnClaude').onclick = () => {
-    const prompt = `grounded-route-explainer 스킬 규칙대로, 아래 후보 경로를 비교해서 추천과 이유를 설명해 줘. 입력에 없는 이유는 쓰지 말고, 이유 문장마다 [근거: 변수=값]을 붙여 줘.\n\n${vt}`;
-    navigator.clipboard.writeText(prompt).then(() => toast('질문을 복사했어요. Claude에 붙여 넣으세요'), () => { $('vars').style.display = 'block'; toast('복사 실패 — 아래 변수 표를 직접 복사하세요'); });
-  };
-  $('routeNote').innerHTML = `${si.sub ? `⚠ ${fmtWhen(d)} 시간대(${SLOT_NAME[want]})는 수집 자료가 없어 <b>${SLOT_NAME[si.slot]}</b> 자료로 대신 계산했어요. ` : `계산 기준: ${SLOT_NAME[si.slot]} 수집 자료. `}체감 시간 = 차내 시간×혼잡 + 대기×2 + 환승 보행×2 + 환승 벌점 + 늦을 위험. 가중치는 문헌값(가정)이에요. 운행 감축은 지금 운행 열차 수가 평소보다 5% 이상 적을 때만, 2시간 이내 출발에 반영해요.`;
-  // 출발역 전광판
-  if (S.when === 'now') $('liveBoard').innerHTML = boardHtml(L.from, ARR[L.from], c.routes.map(r => r.legs[0].l));
-  else $('liveBoard').innerHTML = '';
+
+  $('result').innerHTML = `${ctx}${bestHtml}${alts ? `<h2 style="margin-top:28px">다른 길</h2>${alts}` : ''}
+    ${CTX.now ? `<h2 style="margin-top:28px">${esc(CTX.from)}역에 지금 들어오는 열차</h2>${boardHtml(arrName(CTX.from), ARR[CTX.from], null, b.legs[0])}` : ''}
+    <details class="how"><summary>어떻게 계산했나요?</summary>
+      <p>출발 시각부터 1분씩 바꿔 30번, <b>공식 시간표</b>에서 실제로 탈 열차를 따라가며 ‘역 도착 → 열차 기다림 → 타고 가기 → 환승 걷기 → 다음 열차’를 계산해요. ‘보통’은 30번의 가운데 값, ‘늦으면’은 10번 중 1번 정도 걸리는 시간이에요.</p>
+      <p>덜 힘든 길은 아래 무게로 골라요. 무게는 교통 연구에서 흔히 쓰는 값을 가정해서 썼어요.</p>
+      <table>
+        <tr><td>열차 안</td><td>1배. 붐비면 더 무겁게 (정원의 100%면 1.6배, 150%면 2.1배)</td><td class="muted">서울교통공사 혼잡도 통계 · 영국 교통 연구(Wardman & Whelan, 2011)</td></tr>
+        <tr><td>기다림</td><td>2배</td><td class="muted">공식 시간표 · 실시간 열차 수가 시간표보다 적으면 늘림</td></tr>
+        <tr><td>갈아타기</td><td>걷는 시간 2배 + 한 번에 5분</td><td class="muted">서울교통공사 환승 거리</td></tr>
+        <tr><td>늦을 가능성</td><td>‘늦으면’ − ‘보통’</td><td class="muted">공식 시간표로 30번 계산</td></tr>
+      </table>
+      <p>반대 방향 시간표는 하루 호출 한도 때문에 받지 않아서, 같은 노선의 열차 간격을 거꾸로 써서 근사했어요(이 구간은 행선지를 표시하지 않아요). 경의중앙선·신분당선 등은 공식 시간표 API가 제공되지 않아 아직 안 돼요.</p>
+    </details>`;
 }
 
-function boardHtml(station, data, onlyLines) {
-  if (!data || data._error) return `<div class="board"><div class="bh">${esc(station)}</div><div class="empty">${esc(data?._error || '도착 정보 없음')}</div></div>`;
+// ---------- 도착 안내 ----------
+function estWait(row, station) {
+  const nth = B?.board?.nth || {}, eta = B?.board?.eta || {};
+  const m = String(row.msg || '');
+  if (/진입|도착/.test(m) && !/전역/.test(m)) return { med: 0, p90: 0.5 };
+  let k = null;
+  const mk = m.match(/\[(\d+)\]번째 전역/); if (mk) k = Number(mk[1]);
+  const mm = m.match(/(\d+)분\s*(\d+)?초?\s*후/);
+  if (k == null && mm) { const v = Number(mm[1]) + Number(mm[2] || 0) / 60, e = eta[station] || eta['*']; return { med: Math.max(0, v + (e?.med || 0)), p90: v + (e?.p90 || 2) }; }
+  if (k == null && /전역/.test(m)) k = 1;
+  if (k == null && row.sec > 0) return { med: row.sec / 60, p90: row.sec / 60 + 2 };
+  if (k == null) return null;
+  const c = nth[`${station}|${k}`] || nth[`*|${k}`];
+  if (c) return { med: c.med, p90: c.p90, cal: `${k}번째 전역` };
+  return { med: k * 2.2, p90: k * 3 };
+}
+function boardHtml(station, data, onlyLines, myLeg) {
+  if (!data || data._error) return `<div class="board"><div class="bh">🚉 ${esc(station)}</div><div class="foot">${esc(data?._error || '도착 정보가 없어요')}</div></div>`;
   let rows = data.rows || [];
   if (onlyLines) rows = rows.filter(r => onlyLines.includes(r.line));
   const items = rows.map(r => ({ r, e: estWait(r, station) })).sort((a, b) => (a.e?.med ?? 99) - (b.e?.med ?? 99)).slice(0, 8);
-  return `<div class="board"><div class="bh">🚉 ${esc(station)} 다음 열차<small>${esc(data._at || '')} 기준</small></div>
-    ${staleNote(data)}
-    ${items.length ? items.map(({ r, e }) => `<div class="row">${badge(r.line)}<div class="to">${esc(r.to)}${r.kind === '급행' || r.kind === 'ITX' ? `<span class="x">${esc(r.kind)}</span>` : ''}${r.last ? '<span class="x">막차</span>' : ''}<small>${esc(r.msg)}</small></div>
-      <div class="eta">${e ? `${e.med < 0.6 ? '곧 도착' : `약 ${Math.round(e.med)}분`}` : '—'}<small>${e && e.p90 > e.med + 0.5 ? `늦으면 ${Math.round(e.p90)}분` : ''}</small></div></div>`).join('') : '<div class="empty">지금 들어오는 열차 정보가 없어요</div>'}
-    <div class="note" style="color:#8b93a1">‘약 N분’은 안내 문구를 직접 수집한 실제 도착 기록으로 보정한 값이에요.</div></div>`;
+  const mine = r => myLeg && r.line === myLeg.l && String(r.to).includes(myLeg.next) && (!myLeg.exp || r.kind === '급행');
+  return `<div class="board"><div class="bh">🚉 ${esc(station)}<small>${esc((data._at || '').slice(11, 16))} 기준</small></div>${staleNote(data)}
+    ${items.length ? items.map(({ r, e }) => `<div class="r${mine(r) ? ' mine' : ''}">${badge(r.line)}<div class="to">${esc(r.end)}행 <span style="color:#8b93a1">· ${esc(String(r.to).match(/(\S+)방면/)?.[1] || '')} 방면</span>${r.kind === '급행' ? '<span class="xp">급행</span>' : ''}${r.last ? '<span class="xp">막차</span>' : ''}${mine(r) ? '<span class="me">내가 탈 방향</span>' : ''}<small>${esc(r.msg)}</small></div>
+      <div class="eta">${e ? (e.med < 0.6 ? '곧 도착' : `약 ${r0(e.med)}분`) : '—'}<small>${e && e.p90 > e.med + 0.5 ? `늦으면 ${r0(e.p90)}분` : ''}</small></div></div>`).join('') : '<div class="foot">지금 들어오는 열차 정보가 없어요</div>'}
+    <div class="foot">‘약 N분’은 안내 문구를 시범 조사 때의 실제 도착 기록으로 보정한 값이에요.</div></div>`;
 }
 
-// ---------- ② 장소 ----------
-let PLACES = [], placeName = '신도림역', placeStation = null;
+// ---------- 장소 ----------
+let placeName = '신도림역', placeStation = null;
 async function drawPlace() {
-  $('place').innerHTML = '<div>불러오는 중…</div>';
+  $('place').innerHTML = '<div class="loading">불러오는 중…</div>';
   const p = await getPlace(placeName);
-  if (!p || p._error) { $('place').innerHTML = `<div class="err">${esc(p?._error || '오류')}</div>`; return; }
-  const fc = (p.fcst || []).slice(0, 12);
-  const maxP = Math.max(1, ...fc.map(f => Number(f.max || 0)), Number(p.ppl?.[1] || 0));
-  const w = p.weather || {};
-  const wf = (w.fcst || []).slice(0, 12);
-  const ev = (p.events || []), ac = (p.accidents || []), ds = (p.disaster || []);
-  const subs = p.subway || [];
+  if (!p || p._error) { $('place').innerHTML = `<div class="card err">${esc(p?._error || '오류')}</div>`; return; }
+  const fc = (p.fcst || []).slice(0, 12), w = p.weather || {}, wf = (w.fcst || []).slice(0, 12);
+  const maxP = Math.max(1, ...fc.map(f => Number(f.max || 0)));
+  const peak = fc.reduce((a, b) => !a || (LVL_N[b.lvl] || 0) > (LVL_N[a.lvl] || 0) || ((LVL_N[b.lvl] || 0) === (LVL_N[a.lvl] || 0) && Number(b.max) > Number(a.max)) ? b : a, null);
+  const subs = [...new Map((p.subway || []).map(s => [s.name, s])).values()];
   if (!placeStation || !subs.some(s => s.name === placeStation)) placeStation = subs[0]?.name || null;
-  $('place').innerHTML = `
-    <div>
-      ${staleNote(p)}
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:18px">${esc(p.name)}</b> ${lvlTag(p.congest)} <small>${esc(p.ppl_time)} · ${Number(p.ppl[0]).toLocaleString()}~${Number(p.ppl[1]).toLocaleString()}명</small></div>
-      <p style="margin:6px 0 0;font-size:14px;color:var(--ink-2)">${esc(p.congest_msg)}</p>
-      <div class="fc">${fc.map(f => `<div title="${esc(f.t)} ${esc(f.lvl)} ${f.min}~${f.max}명" style="height:${Math.max(6, Number(f.max) / maxP * 100)}%;background:${LVL_COL[f.lvl] || '#ccc'}"></div>`).join('')}</div>
+  $('place').innerHTML = `${staleNote(p)}
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">${esc(p.name)}</h2>${lvlTag(p.congest)}<span class="muted" style="font-size:14px">${esc((p.ppl_time || '').slice(11))} 기준 · 약 ${Number(p.ppl[0]).toLocaleString()}~${Number(p.ppl[1]).toLocaleString()}명</span></div>
+      <p style="margin:8px 0 0;color:var(--ink-2)">${esc(p.congest_msg)}</p>
+      <div class="fc">${fc.map(f => `<div title="${esc(f.t.slice(11))} ${esc(f.lvl)}" style="height:${Math.max(8, Number(f.max) / maxP * 100)}%;background:${LVL_COL[f.lvl] || '#ccc'}"></div>`).join('')}</div>
       <div class="fcx">${fc.map(f => `<span>${Number(f.t.slice(11, 13))}시</span>`).join('')}</div>
-      <p class="note">앞으로 12시간 인구 예측 · 막대 색 = 혼잡 단계. ${(() => { const pk = fc.reduce((a, b) => (LVL_N[b.lvl] || 0) > (LVL_N[a?.lvl] || 0) ? b : a, null); return pk && (LVL_N[pk.lvl] || 0) >= 3 ? `<b style="color:var(--c-busy)">${Number(pk.t.slice(11, 13))}시쯤 ‘${pk.lvl}’ 예상 — 이 시간은 피하는 게 좋아요.</b>` : '예측 기간 안에 크게 붐비는 시간은 없어요.'; })()}</p>
-      <dl class="kv" style="margin-top:12px">
-        <dt>날씨</dt><dd>${esc(w.temp)}℃ (체감 ${esc(w.sens)}℃) · 습도 ${esc(w.hum)}% · ${esc(w.msg)}</dd>
-        <dt>예보</dt><dd>${wf.map(f => `${Number(f.t.slice(8, 10))}시 ${f.temp}℃${Number(f.rain) >= 30 ? ` <b style="color:var(--navy)">☂${f.rain}%</b>` : ''}`).join(' · ') || '—'}</dd>
-        <dt>지하철 승하차</dt><dd>최근 30분 승차 ${esc(p.sub_ppl.on30?.[0] ?? '—')}~${esc(p.sub_ppl.on30?.[1] ?? '')}명 · 하차 ${esc(p.sub_ppl.off30?.[0] ?? '—')}~${esc(p.sub_ppl.off30?.[1] ?? '')}명</dd>
-        <dt>행사</dt><dd>${ev.length ? ev.slice(0, 4).map(e => `${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : esc(e.name)} <small>${esc(e.period)}</small>`).join('<br>') : '<small>진행 중인 행사 없음</small>'}</dd>
-        <dt>사고·통제</dt><dd>${ac.length ? ac.map(a => `<b style="color:var(--red)">${esc(a.type)}</b> ${esc(a.info)} <small>${esc(a.time)}~${esc(a.end)}</small>`).join('<br>') : '<small>없음</small>'}</dd>
-        ${ds.length ? `<dt>재난문자</dt><dd>${ds.slice(0, 2).map(m => esc(m.msg)).join('<br>')}</dd>` : ''}
-      </dl>
+      <p style="margin:12px 0 0;font-size:15px">${peak && (LVL_N[peak.lvl] || 0) >= 3 ? `<b style="color:var(--c-busy)">${Number(peak.t.slice(11, 13))}시쯤 ‘${peak.lvl}’이 예상돼요.</b> 이 시간은 피하는 게 좋아요.` : '앞으로 12시간 동안 크게 붐비는 시간은 없을 것 같아요.'}</p>
     </div>
-    <div>
-      <div style="font-size:13px;color:var(--ink-3)">주변 지하철역</div>
-      <div class="stns">${subs.length ? [...new Map(subs.map(s => [s.name, s])).values()].map(s => `<button data-s="${esc(s.name)}" aria-pressed="${s.name === placeStation}">${badge(lineIdFromAny(s.line), s.line)}${esc(s.name)}</button>`).join('') : '<small>주변 역 정보 없음</small>'}</div>
-      <div id="placeBoard" style="margin-top:12px"></div>
+    <div class="gap"></div>
+    <div class="grid2">
+      <div class="card"><h3>날씨와 주변 소식</h3><dl class="kv">
+        <dt>지금</dt><dd>${esc(w.temp)}℃${w.sens ? ` (체감 ${esc(w.sens)}℃)` : ''} · ${esc(w.msg)}</dd>
+        <dt>비 소식</dt><dd>${rainText(wf)}</dd>
+        <dt>행사</dt><dd>${(p.events || []).length ? p.events.slice(0, 4).map(e => `${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : esc(e.name)}`).join('<br>') : '없음'}</dd>
+        <dt>사고·통제</dt><dd>${(p.accidents || []).length ? p.accidents.map(a => `<b style="color:var(--red)">${esc(a.type)}</b> ${esc(a.info)}`).join('<br>') : '없음'}</dd>
+        <dt>역 이용</dt><dd>최근 30분 동안 ${esc(p.sub_ppl.on30?.[0] ?? '—')}~${esc(p.sub_ppl.on30?.[1] ?? '')}명이 탔어요</dd>
+      </dl></div>
+      <div><h3>주변 역 열차</h3><div class="stns">${subs.map(s => `<button data-s="${esc(s.name)}" aria-pressed="${s.name === placeStation}">${badge(lineIdFromAny(s.line), String(s.line).replace(/호선$/, ''))}${esc(s.name)}</button>`).join('') || '<span class="muted">주변 역 정보 없음</span>'}</div><div id="placeBoard"></div></div>
     </div>`;
   document.querySelectorAll('#place .stns button').forEach(b => b.onclick = () => { placeStation = b.dataset.s; drawPlace(); });
   if (placeStation) {
     const st = placeStation.replace(/역$/, '');
-    if (!ARR[st]) ARR[st] = await api('/api/arrival?station=' + encodeURIComponent(st));
+    if (!ARR[st]) ARR[st] = await api('/api/arrival?station=' + encodeURIComponent(arrName(st)));
     $('placeBoard').innerHTML = boardHtml(st, ARR[st]);
   }
 }
+function rainText(wf) {
+  const g = [];
+  wf.forEach(f => { const h = Number(f.t.slice(8, 10)), r = Number(f.rain);
+    if (g.length && g[g.length - 1].r === r) g[g.length - 1].to = h; else g.push({ from: h, to: h, r }); });
+  const out = g.filter(x => x.r >= 30).map(x => `${x.from === x.to ? x.from : `${x.from}~${x.to}`}시 비 올 확률 ${x.r}%`);
+  return out.join(', ') || '12시간 안에는 없어요';
+}
+function pickPlace(v) {
+  const hit = PLACES.find(p => p.name === v) || PLACES.find(p => p.name.includes(v));
+  if (hit) { placeName = hit.name; placeStation = null; $('placeQ').value = hit.name; drawPlace(); }
+}
 
-// ---------- ③ 노선 ----------
+// ---------- 운행 ----------
 function drawLines() {
   const d = LINES;
   if (!d || d._error) { $('lines').innerHTML = `<div class="err">${esc(d?._error || '오류')}</div>`; return; }
-  const mx = Math.max(...d.lines.map(l => Math.max(l.now, l.base || 0)));
+  const mx = Math.max(...d.lines.map(l => Math.max(l.now, l.sched || 0)));
   $('lines').innerHTML = staleNote(d) + d.lines.map(l => {
-    const r = l.base ? l.now / l.base : null;
-    const col = r == null ? '#8a919e' : r < 0.85 ? 'var(--red)' : r < 0.95 ? 'var(--c-busy)' : `var(--l${l.line})`;
-    return `<div class="ln"><div style="display:flex;gap:6px;align-items:center">${badge(l.line)}${esc(l.name)}</div>
-      <div class="tr"><i style="width:${l.now / mx * 100}%;background:${col}"></i>${l.base ? `<b style="left:${l.base / mx * 100}%" title="평소 ${l.base}대"></b>` : ''}</div>
-      <div class="pc">${l.now}대 ${l.base ? `/ 평소 ${l.base}대 <b style="color:${col}">${Math.round(r * 100)}%</b>` : '<small>평소 자료 없음</small>'}</div></div>`;
+    const r = l.ratio, col = r == null ? '#8a919e' : r < 0.9 ? 'var(--red)' : lineCol(l.line);
+    const word = r == null ? '<span class="muted">시간표 없음</span>' : r < 0.9 ? '<b style="color:var(--red)">평소보다 적음</b>' : '평소대로';
+    return `<div class="ln"><div style="display:flex;gap:8px;align-items:center;white-space:nowrap">${badge(l.line)}${esc(l.name)}</div>
+      <div class="tr"><i style="width:${l.now / mx * 100}%;background:${col}"></i>${l.sched ? `<b style="left:${l.sched / mx * 100}%"></b>` : ''}</div>
+      <div class="pc">${word}<br><small class="muted">${l.now}대${l.sched ? ` / 시간표 ${l.sched}대` : ''}</small></div></div>`;
   }).join('');
-  $('linesNote').innerHTML = `${esc(d._at)} 기준 · 검은 선 = 평소(${d.slot.startsWith('we') ? '주말' : '평일'} ${Number(d.slot.slice(2))}시 중앙값). 평소 자료는 시범 수집 시간대(평일 07–10·12–14·17–22시, 주말 일부)에만 있어요. 1호선은 서울교통공사·코레일 구간을 합친 수예요.`;
+  $('linesNote').innerHTML = `${esc((d._at || '').slice(11, 16))} 기준. 검은 선은 공식 시간표(평일)상 지금 운행 중이어야 할 열차 수예요. 실시간 수에는 종착역에서 대기 중인 열차도 들어가서 평소엔 시간표보다 10% 정도 많게 나와요. 시간표의 90% 아래면 ‘평소보다 적음’으로 표시해요. 경의중앙선은 공식 시간표가 제공되지 않아요.`;
 }
 
-// ---------- ④ 뉴스 + 경고 띠 ----------
+// ---------- 뉴스 + 경고 ----------
 function drawNews() {
   const d = NEWS;
   if (!d || d._error) { $('news').innerHTML = `<li class="err">${esc(d?._error || '오류')}</li>`; return; }
-  $('news').innerHTML = (staleNote(d) ? `<li>${staleNote(d)}</li>` : '') + (d.items.length ? d.items.slice(0, 20).map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-    <div class="meta"><span class="tag ${n.kind === 'strike' ? 'red' : ''}">${n.kind === 'strike' ? '파업·쟁의' : '지연·장애'}</span>${n.ended ? '<span class="tag blue">종료·철회 언급</span>' : ''}${n.lines.map(x => badge(lineIdFromAny(x), x)).join('')}<span>${esc(n.src)} · ${esc(n.time)}</span></div></li>`).join('') : '<li>최근 3일 관련 기사가 없어요.</li>');
-  // 경고 띠
+  $('news').innerHTML = (staleNote(d) ? `<li>${staleNote(d)}</li>` : '') + (d.items.length ? d.items.slice(0, 25).map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+    <div class="meta"><span class="pill ${n.kind === 'strike' ? 'red' : ''}">${n.kind === 'strike' ? '파업·쟁의' : '지연·장애'}</span>${n.ended ? '<span class="pill blue">끝남·철회</span>' : ''}${n.lines.map(x => badge(lineIdFromAny(x), String(x).replace(/호선$|선$/, ''))).join('')}<span>${esc(n.src)} · ${esc(n.time.slice(5))}</span></div></li>`).join('') : '<li>최근 3일 관련 기사가 없어요.</li>');
   const now = Date.now();
   const strike = d.items.filter(n => n.kind === 'strike' && !n.ended && now - new Date(n.time.replace(' ', 'T')).getTime() < 72 * 3600e3);
-  const cutLines = (LINES?.lines || []).filter(l => l.base && l.now / l.base < 0.85);
-  if (strike.length || cutLines.length) {
-    const ls = [...new Set(strike.flatMap(n => n.lines))];
-    $('alertText').innerHTML = `${strike.length ? `<b>파업·준법투쟁 관련 소식 ${strike.length}건 (최근 3일)</b> — “${esc(strike[0].title)}” <span class="sub">${esc(strike[0].src)} · ${esc(strike[0].time)}</span>` : ''}
-      ${ls.length ? `<div class="sub">기사에 나온 노선: ${ls.join(', ')} · 배차가 평소와 다를 수 있어요</div>` : ''}
-      ${cutLines.length ? `<div class="sub"><b>지금 운행 열차가 평소보다 적은 노선:</b> ${cutLines.map(l => `${l.name} ${Math.round(l.now / l.base * 100)}%`).join(', ')}</div>` : (LINES?.lines ? '<div class="sub">지금 실시간 운행 열차 수는 평소 수준이에요.</div>' : '')}`;
-    $('alert').classList.add('on');
-  } else $('alert').classList.remove('on');
+  const cut = (LINES?.lines || []).filter(l => l.ratio && l.ratio < 0.9);
+  const key = String(strike.length + cut.length);
+  if ((strike.length || cut.length) && sessionStorage.getItem('alertX') !== key) {
+    $('alertText').innerHTML = `${strike.length ? `<b>철도·지하철 파업 관련 소식이 있어요.</b> “${esc(strike[0].title)}” <a href="#news">기사 ${strike.length}건 보기</a>` : ''}
+      ${cut.length ? `<div><b>지금 열차가 평소보다 적은 노선:</b> ${cut.map(l => l.name).join(', ')}</div>` : (strike.length && LINES?.lines ? '<div style="opacity:.85">지금 실시간 운행 열차 수는 평소 수준이에요.</div>' : '')}`;
+    $('alert').classList.remove('hide');
+    $('alertX').onclick = () => { $('alert').classList.add('hide'); sessionStorage.setItem('alertX', key); };
+  } else $('alert').classList.add('hide');
 }
 
 // ---------- 시작 ----------
-function tick() { const d = new Date(); $('clock').textContent = `${fmtWhen(d)}:${String(d.getSeconds()).padStart(2, '0')} 실시간`; }
-document.addEventListener('click', e => {
-  const b = e.target.closest('.pick button'); if (!b) return;
-  const p = b.parentElement.id;
-  if (p === 'pCase') S.caseId = b.dataset.v; else if (p === 'pTime') S.when = b.dataset.v; else if (p === 'pPref') S.pref = b.dataset.v;
-  drawRoute();
-});
-$('btnVars').onclick = () => { const v = $('vars'); v.style.display = v.style.display === 'none' ? 'block' : 'none'; };
-let placeAt = Date.now();
-async function refreshLive() {
-  ARR = {};
-  if (Date.now() - placeAt > 5 * 60e3) { PLACE_CACHE = {}; placeAt = Date.now(); }
-  [LINES, NEWS] = await Promise.all([api('/api/lines'), api('/api/news')]);
-  drawLines(); drawNews(); await drawRoute(); await drawPlace(); drawUsage();
-}
 (async () => {
-  tick(); setInterval(tick, 1000);
-  B = await (await fetch('live/baseline.json')).json();
-  PLACES = await api('/api/places');
-  const groups = {};
-  (PLACES || []).forEach(p => (groups[p.kind] ||= []).push(p));
-  $('placeSel').innerHTML = Object.entries(groups).map(([k, ps]) => `<optgroup label="${esc(k)}">${ps.map(p => `<option${p.name === placeName ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
-  $('placeList').innerHTML = (PLACES || []).map(p => `<option value="${esc(p.name)}">`).join('');
-  $('placeSel').onchange = () => { placeName = $('placeSel').value; placeStation = null; drawPlace(); };
-  $('placeQ').onchange = () => { const v = $('placeQ').value.trim(); const hit = PLACES.find(p => p.name === v) || PLACES.find(p => p.name.includes(v)); if (hit) { placeName = hit.name; $('placeSel').value = hit.name; placeStation = null; drawPlace(); } else toast('목록에 없는 장소예요'); };
-  drawRoute(); drawPlace();
+  show(); fillWhen(); setInterval(fillWhen, 60e3);
+  [B, PLACES, STATIONS] = await Promise.all([fetch('live/baseline.json').then(r => r.json()).catch(() => null), api('/api/places'), api('/api/stations')]);
+  PLACES = Array.isArray(PLACES) ? PLACES : []; STATIONS = Array.isArray(STATIONS) ? STATIONS : [];
+  $('stList').innerHTML = STATIONS.map(s => `<option value="${esc(s.name)}">${s.lines.map(l => LN[l] + '호선').join(' · ')}</option>`).join('');
+  $('placeList').innerHTML = PLACES.map(p => `<option value="${esc(p.name)}">`).join('');
+  $('placeEx').innerHTML = '예시 ' + ['강남역', '홍대입구역(2호선)', '잠실종합운동장', '고척돔', '여의도', '신도림역'].map(n => `<button type="button" data-n="${n}">${n}</button>`).join(' ');
+  $('placeEx').onclick = e => { const b = e.target.closest('button'); if (b) pickPlace(b.dataset.n); };
+  $('placeQ').onchange = () => pickPlace($('placeQ').value.trim());
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('from') && qs.get('to')) { $('from').value = qs.get('from'); $('to').value = qs.get('to'); }
   await refreshLive();
-  setInterval(() => { if (!document.hidden) refreshLive(); }, 120e3);
+  if ($('from').value && $('to').value && !S.last) runRoute(true);
+  show();
+  setInterval(tickCd, 1000);
 })();
 </script>
 </body>

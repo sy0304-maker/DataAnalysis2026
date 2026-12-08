@@ -13,6 +13,8 @@
   /api/places                   도시데이터 장소 120곳 목록
   /api/news                     Google 뉴스 RSS 로 지하철 파업·지연 기사 모아 분류
   /api/usage                    오늘 API 별 호출 수와 한도
+  /api/route?from=동암&to=신촌&at=now|HH:MM   공식 시간표로 후보 경로 계산 (router.py)
+  /api/stations                 경로 탐색이 되는 역 목록 (1~9호선)
 
 일일 한도: 서울 실시간 지하철 키는 하루 1,000건으로 알려져 있음(열린데이터광장 마이페이지에서 확인).
 실패한 호출도 차감되므로 호출 전에 세고, SOFT_CAP 에 닿으면 더 부르지 않고 마지막 값을 보여 줌.
@@ -30,6 +32,7 @@ from pathlib import Path
 from urllib.parse import quote, urlparse, parse_qs
 
 from collector import http_get, load_env
+import router
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
@@ -123,6 +126,20 @@ def get_arrival(station):
     return {"station": station, "rows": out}
 
 
+SPAN = {}
+for _k, _tr in router.TRAINS.items():
+    if _k[2] == "1":
+        _ts = [x for ab in _tr["s"].values() for x in ab if x]
+        SPAN.setdefault(_k[0], []).append((min(_ts), max(_ts)))
+
+
+def scheduled(line, now):
+    """공식 시간표상 지금 한 방향에서 운행 중인 열차 수 (평일 시간표)"""
+    t = now.hour * 3600 + now.minute * 60
+    t = t + 86400 if t < 3 * 3600 else t
+    return sum(1 for a, b in SPAN.get(line, []) if a <= t <= b) or None
+
+
 def get_lines():
     base = json.loads((WEB / "live" / "baseline.json").read_text(encoding="utf-8"))["lines"]
     now = dt.datetime.now()
@@ -134,7 +151,10 @@ def get_lines():
         trains = {r.get("trainNo") for r in rows if r.get("trainNo")}
         exp = sum(1 for r in rows if r.get("directAt") in ("1", "7"))
         b = base.get(lid, {}).get(slot)
+        sc = scheduled(lid, now)
         return {"line": lid, "name": nm, "now": len(trains), "express": exp,
+                "sched": sc * 2 if sc else None,            # 양방향 = 한 방향 × 2
+                "ratio": round(len(trains) / (sc * 2), 2) if sc else None,
                 "base": b["med"] if b else None, "base_n": b["n"] if b else 0}
 
     u, cap = usage().get("subway", 0), LIMITS["subway"][2]
@@ -142,7 +162,7 @@ def get_lines():
         raise OverCap(f"오늘 서울 실시간 지하철 호출 {u}회 — 한도 보호({cap}회)로 멈춤")
     with ThreadPoolExecutor(5) as ex:
         res = list(ex.map(one, LINES.items()))
-    return {"slot": slot, "lines": res}
+    return {"slot": slot, "weekday": now.weekday() < 5, "lines": res}
 
 
 # ---------- 도시데이터 ----------
@@ -224,6 +244,7 @@ def get_news():
     return {"items": items[:40], "queries": NEWS_Q}
 
 
+STATIONS = router.stations()
 PLACES = json.loads((WEB / "live" / "places.json").read_text(encoding="utf-8"))
 
 
@@ -258,6 +279,18 @@ class H(SimpleHTTPRequestHandler):
             self.send_json(cached("place", q["name"], lambda: get_place(q["name"])))
         elif u.path == "/api/places":
             self.send_json(PLACES)
+        elif u.path == "/api/route" and q.get("from") and q.get("to"):
+            d = dt.datetime.now()
+            if q.get("at") and q["at"] != "now":
+                hh, mm = (int(x) for x in q["at"].split(":"))
+                d2 = d.replace(hour=hh, minute=mm, second=0, microsecond=0)
+                d = d2 if d2 >= d - dt.timedelta(hours=1) else d2 + dt.timedelta(days=1)
+            try:
+                self.send_json(router.routes(q["from"].strip(), q["to"].strip(), d))
+            except Exception as e:
+                self.send_json({"_error": f"경로 계산 오류: {type(e).__name__}"})
+        elif u.path == "/api/stations":
+            self.send_json(STATIONS)
         elif u.path == "/api/usage":
             u_ = usage()
             self.send_json({"date": dt.date.today().isoformat(),
