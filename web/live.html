@@ -228,6 +228,12 @@ details.how summary::after { content: "▾"; }
 details.how[open] summary::after { content: "▴"; }
 details.how summary:hover, .btnlike:hover { background: var(--navy-soft); }
 details.how table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+.howbody { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 4px 20px 14px; background: #fff; }
+.howbody h4 { font-size: 15.5px; color: var(--ink); margin: 18px 0 6px; }
+.howbody p, .howbody li { font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
+.howbody ul { margin: 6px 0; padding-left: 20px; }
+.howbody table.ex th { text-align: left; font-size: 13px; color: var(--ink-3); font-weight: 600; padding: 6px 8px 6px 0; }
+.howbody table.ex td:not(:first-child), .howbody table.ex th:not(:first-child) { text-align: right; white-space: nowrap; }
 details.how td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vertical-align: top; }
 
 /* 장소 */
@@ -508,7 +514,7 @@ const PREF_DESC = {
   fast: '기다림·갈아타기·혼잡은 따지지 않고 <b>지금 출발하면 가장 빨리 도착하는 길</b>을 골라요. 지도 앱과 같은 기준이에요.',
   xfer: '‘덜 힘들게’와 같지만 갈아타기 한 번을 <b>12분</b>으로 쳐서 <b>갈아타기가 적은 길</b>을 골라요.',
   seat: '‘덜 힘들게’와 같지만 붐비는 열차를 <b>2.5배 더 무겁게</b> 쳐서 <b>덜 붐비는 길</b>을 골라요.',
-  ontime: '‘덜 힘들게’와 같지만 늦을 가능성을 <b>3배</b>로 쳐서 <b>운이 나빠도 덜 늦는 길</b>을 골라요.',
+  ontime: '‘덜 힘들게’와 같지만 ‘운 나쁘면 더 걸리는 시간’을 <b>3배</b>로 쳐서 <b>열차를 놓쳐도 덜 늦는 길</b>을 골라요.',
 };
 const showPrefDesc = () => { $('prefDesc').innerHTML = '<span class="pk">기준</span>' + PREF_DESC[S.pref]; };
 const hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -710,7 +716,7 @@ function reasons(best, ref, weather) {
   if (best.p.cut > 0.3) out.push({ k: 'info', t: '지금 열차가 평소보다 적어요', d: a.legs.filter(l => cutFactor(l.l)).map(l => `${LNAME(l.l)} 시간표의 ${r0(cutFactor(l.l) * 100)}%`).join(', ') + ' · 기다림을 늘려 계산했어요', s: '실시간 열차 위치' });
   if (weather?.rainy) out.push({ k: 'info', t: '비·눈 소식이 있어요', d: '환승 때 걷는 부담을 더 크게 봤어요', s: '서울시 도시데이터 날씨' });
   if (S.pref === 'fast') out.push({ k: 'info', t: '‘빠르게’ 기준으로 골랐어요', d: '기다림·갈아타기·혼잡은 따지지 않고 가장 빨리 도착하는 길이에요' });
-  else if (S.pref !== 'base') out.push({ k: 'info', t: `‘${PREF[S.pref].name}’ 기준으로 골랐어요`, d: `${({ xfer: '갈아타기', seat: '붐빔', ontime: '늦을 가능성' })[S.pref]}을 더 무겁게 봤어요` });
+  else if (S.pref !== 'base') out.push({ k: 'info', t: `‘${PREF[S.pref].name}’ 기준으로 골랐어요`, d: `${({ xfer: '갈아타기', seat: '붐빔', ontime: '운 나쁘면 더 걸리는 시간' })[S.pref]}을 더 무겁게 봤어요` });
   return out;
 }
 const ICON = { pro: '✓', con: '!', info: 'i' };
@@ -814,15 +820,35 @@ function render() {
   $('result').innerHTML = `${ctx}${bestHtml}<h2 style="margin-top:28px">다른 선택지</h2>${alts ? `<p class="muted" style="margin:-6px 0 4px;font-size:14px">추천 길과 무엇이 다른지 먼저 보여 드려요.</p>${alts}` : `<div class="alt muted">이 출발·도착에는 비교할 만한 다른 길이 없어요. 다른 길은 너무 오래 걸려서 뺐어요.</div>`}
     ${CTX.now ? `<h2 style="margin-top:28px">${esc(CTX.from)}역에 지금 들어오는 열차</h2>${boardHtml(arrName(CTX.from), ARR[CTX.from], null, b.legs[0])}` : ''}
     <details class="how"><summary>어떻게 계산했는지 보기</summary>
-      <p>출발 시각부터 1분씩 바꿔 30번, <b>공식 시간표</b>에서 실제로 탈 열차를 따라가며 ‘역 도착 → 열차 기다림 → 타고 가기 → 환승 걷기 → 다음 열차’를 계산해요. ‘보통’은 30번의 가운데 값, ‘늦으면’은 10번 중 1번 정도 걸리는 시간이에요.</p>
-      <p>덜 힘든 길은 아래 무게로 골라요. 무게는 교통 연구에서 흔히 쓰는 값을 가정해서 썼어요.</p>
-      <table>
-        <tr><td>열차 안</td><td>1배. 붐비면 더 무겁게 (정원의 100%면 1.6배, 150%면 2.1배)</td><td class="muted">서울교통공사 혼잡도 통계 · 영국 교통 연구(Wardman & Whelan, 2011)</td></tr>
-        <tr><td>기다림</td><td>2배</td><td class="muted">공식 시간표 · 실시간 열차 수가 시간표보다 적으면 늘림</td></tr>
-        <tr><td>갈아타기</td><td>걷는 시간 2배 + 한 번에 5분</td><td class="muted">서울교통공사 환승 거리</td></tr>
-        <tr><td>늦을 가능성</td><td>‘늦으면’ − ‘보통’</td><td class="muted">공식 시간표로 30번 계산</td></tr>
+      <div class="howbody">
+      <h4>1. 걸리는 시간: 시간표대로 30번 가 보기</h4>
+      <p>출발 시각을 1분씩 바꿔 가며 <b>30번</b>(예: 8:00, 8:01 … 8:29에 역 도착) <b>공식 시간표</b>에서 실제로 탈 수 있는 열차를 따라가요. ‘역 도착 → 열차 기다림 → 타고 가기 → 환승 걷기 → 다음 열차’ 순서예요. 바로 열차를 탈 때도, 방금 떠나서 다음 열차를 기다릴 때도, 환승역에서 다음 열차를 딱 맞출 때도 놓칠 때도 있어서 30번의 결과가 조금씩 달라요.</p>
+      <ul>
+        <li><b>보통</b>: 30번 중 가운데 값</li>
+        <li><b>운 나쁘면</b>: 10번 중 1번 정도 걸리는 긴 시간</li>
+        <li><b>운 나쁘면 더 걸리는 시간</b> = 운 나쁘면 − 보통. 길이 얼마나 들쭉날쭉한지 보여 줘요</li>
+      </ul>
+      <table class="ex">
+        <tr><th></th><th>보통</th><th>운 나쁘면</th><th>더 걸리는 시간</th></tr>
+        <tr><td>A길: 5분마다 오는 열차로 한 번에</td><td>40분</td><td>43분</td><td><b>3분</b></td></tr>
+        <tr><td>B길: 20분마다 오는 급행 + 환승</td><td>36분</td><td>52분</td><td><b>16분</b></td></tr>
       </table>
-      <p>반대 방향 시간표는 하루 호출 한도 때문에 받지 않아서, 같은 노선의 열차 간격을 거꾸로 써서 근사했어요(이 구간은 행선지를 표시하지 않아요). 경의중앙선·신분당선 등은 공식 시간표 API가 제공되지 않아 아직 안 돼요.</p>
+      <p>B길이 보통은 4분 빠르지만, 급행을 놓치면 20분을 기다려야 해서 운 나쁜 날엔 A길보다 9분 늦게 도착해요. 면접·시험처럼 늦으면 안 되는 날엔 A길이 더 안전해요. <b>‘늦지 않기’</b>는 이 차이를 더 무겁게 봐요.</p>
+      <p class="muted">이 값은 시간표 안에서의 운만 따져요. 사고·파업·혼잡으로 열차가 실제로 늦게 오는 것은 들어 있지 않아요. 대신 지금 운행 중인 열차가 시간표보다 크게 적으면(‘열차 운행’ 메뉴) 기다리는 시간을 늘려 계산해요.</p>
+
+      <h4>2. 덜 힘든 길: 1분마다 무게를 달리 쳐서 더하기</h4>
+      <p>같은 1분이라도 어떻게 보내느냐에 따라 힘든 정도가 달라서, 아래 무게를 곱해 더한 <b>체감 시간</b>이 가장 작은 길을 골라요. 무게는 교통 연구에서 흔히 쓰는 값을 가정해서 썼어요.</p>
+      <table>
+        <tr><td>열차 안</td><td>1배. 붐비면 더 무겁게 (정원의 100%면 1.6배, 150%면 2.1배, 최대 2.3배)</td><td class="muted">서울교통공사 혼잡도 통계 · 영국 교통 연구(Wardman & Whelan, 2011)</td></tr>
+        <tr><td>기다림</td><td>2배</td><td class="muted">공식 시간표 · 실시간 열차 수가 평소보다 적으면 늘림</td></tr>
+        <tr><td>환승 걷기</td><td>2배 (비·눈, 영하 5도 이하, 30도 이상이면 3배) + 갈아타기 한 번에 5분</td><td class="muted">서울교통공사 환승 거리 · 서울시 도시데이터 날씨</td></tr>
+        <tr><td>운 나쁘면 더 걸리는 시간</td><td>1배</td><td class="muted">위 1번의 30번 계산</td></tr>
+      </table>
+      <p>선호를 바꾸면 한 가지 무게만 바뀌어요. <b>빠르게</b>는 무게 없이 도착 시각만, <b>덜 갈아타기</b>는 갈아타기 한 번을 12분으로, <b>덜 붐비기</b>는 혼잡 무게를 2.5배로, <b>늦지 않기</b>는 운 나쁘면 더 걸리는 시간을 3배로 쳐요.</p>
+
+      <h4>3. 아직 안 되는 것</h4>
+      <p class="muted">반대 방향 시간표는 하루 호출 한도 때문에 받지 않아서, 같은 노선의 열차 간격과 걸리는 시간을 거꾸로 써서 근사했어요(이 구간은 행선지를 표시하지 않아요). 주말에도 평일 시간표로 계산해요. 경의중앙선·신분당선·수인분당선·공항철도 등은 공식 시간표 API가 제공되지 않아 아직 안 돼요.</p>
+      </div>
     </details>`;
 }
 
