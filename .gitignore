@@ -222,3 +222,6 @@ __marimo__/
 # 수집 데이터
 data/
 web/data.js
+
+# Word 임시 파일
+~$*
