@@ -249,6 +249,15 @@ details.how td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vert
 .news a { font-weight: 600; text-decoration: none; color: var(--ink); }
 .news a:hover { color: var(--navy); text-decoration: underline; }
 .news li.done a { color: var(--ink-3); }
+.src2 { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-3); margin-bottom: 4px; }
+.src2 .press { font-weight: 800; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; }
+.pager { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 4px; }
+.pager button { min-width: 38px; height: 38px; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; cursor: pointer; font-size: 14.5px; font-weight: 700; color: var(--ink-2); padding: 0 10px; }
+.pager button:hover:not([disabled]) { border-color: var(--navy); color: var(--navy); }
+.pager button[aria-current=page] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.pager button[disabled] { opacity: .35; cursor: default; }
+.pager .dots { color: var(--ink-3); padding: 0 2px; }
+.pager .pinfo { width: 100%; text-align: center; font-size: 13px; color: var(--ink-3); }
 .kw { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
 .kw span { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .kw .k-line { color: #fff; }
@@ -388,9 +397,9 @@ footer .meter .mb i { background: var(--amber); }
     <h1>지하철 소식</h1>
     <p class="lead">최근 3일 뉴스 중 서울 지하철(1~9호선, 코레일 구간 포함)에 영향을 주는 파업·지연·사고 소식만 모았어요. 제목 아래 키워드로 무슨 내용인지 먼저 보고 골라 읽으세요.</p>
     <div class="nfilter" id="nfilter"></div>
-    <div class="card"><ul class="news" id="news"><li class="loading">불러오는 중…</li></ul></div>
+    <div class="card"><ul class="news" id="news"><li class="loading">불러오는 중…</li></ul><div class="pager" id="newsPager"></div></div>
     <details class="other" id="otherBox"><summary id="otherSum">다른 지역 지하철·철도 소식</summary>
-      <div class="card"><p class="muted" style="margin:0 0 6px;font-size:14px">인천·경기·지방 지하철과 지자체 대책 기사예요. 서울 지하철 운행과 직접 관계가 적어 따로 모았어요.</p><ul class="news" id="newsOther"></ul></div></details>
+      <div class="card"><p class="muted" style="margin:0 0 6px;font-size:14px">인천·경기·지방 지하철과 지자체 대책 기사예요. 서울 지하철 운행과 직접 관계가 적어 따로 모았어요.</p><ul class="news" id="newsOther"></ul><div class="pager" id="otherPager"></div></div></details>
   </section>
 </main>
 
@@ -870,8 +879,22 @@ function chipsHtml(n) {
     : `<span class="k-top" style="color:${TOPIC_COL[c.t] || '#505866'}">${esc(c.t)}</span>`).join('')}</div>`;
 }
 function newsLi(n) {
-  return `<li${n.ended ? ' class="done"' : ''}><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-    ${chipsHtml(n)}<div class="meta">${esc(n.src)} · ${esc(n.time.slice(5).replace('-', '/'))}</div></li>`;
+  return `<li${n.ended ? ' class="done"' : ''}><div class="src2"><span class="press">${esc(n.src || '언론사 미상')}</span><span>${esc(n.time.slice(5).replace('-', '/'))}</span></div>
+    <a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>${chipsHtml(n)}</li>`;
+}
+const PER = 8, NP = { seoul: 0, other: 0 };
+function pager(id, total, key) {
+  const pages = Math.ceil(total / PER);
+  if (pages <= 1) { $(id).innerHTML = ''; return; }
+  const cur = NP[key], btn = (p, t, dis, on) => `<button data-p="${p}"${dis ? ' disabled' : ''}${on ? ' aria-current="page"' : ''}>${t}</button>`;
+  let nums = '';
+  for (let p = 0; p < pages; p++) {
+    if (pages > 7 && p > 0 && p < pages - 1 && Math.abs(p - cur) > 1) { if (!nums.endsWith('…</span>')) nums += '<span class="dots">…</span>'; continue; }
+    nums += btn(p, p + 1, false, p === cur);
+  }
+  $(id).innerHTML = btn(cur - 1, '‹ 이전', cur === 0) + nums + btn(cur + 1, '다음 ›', cur === pages - 1) + `<span class="pinfo">${total}건 중 ${cur * PER + 1}–${Math.min(total, (cur + 1) * PER)}</span>`;
+  $(id).onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; NP[key] = Number(b.dataset.p); drawNews();
+    (key === 'seoul' ? $('nfilter') : $('otherBox')).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 }
 function drawNews() {
   const d = NEWS;
@@ -879,11 +902,15 @@ function drawNews() {
   const seoul = d.items.filter(n => n.region !== 'other'), other = d.items.filter(n => n.region === 'other');
   const F = { all: ['전체', () => true], strike: ['파업·쟁의', n => n.kind === 'strike'], delay: ['지연·사고', n => n.kind === 'delay'] };
   $('nfilter').innerHTML = Object.entries(F).map(([k, [t, f]]) => `<button data-k="${k}" aria-pressed="${k === NF}">${t} ${seoul.filter(f).length}</button>`).join('');
-  $('nfilter').onclick = e => { const b = e.target.closest('button'); if (b) { NF = b.dataset.k; drawNews(); } };
+  $('nfilter').onclick = e => { const b = e.target.closest('button'); if (b) { NF = b.dataset.k; NP.seoul = 0; drawNews(); } };
   const list = seoul.filter(F[NF][1]);
-  $('news').innerHTML = (staleNote(d) ? `<li>${staleNote(d)}</li>` : '') + (list.length ? list.map(newsLi).join('') : '<li class="muted">최근 3일 관련 기사가 없어요.</li>');
+  NP.seoul = Math.min(NP.seoul, Math.max(0, Math.ceil(list.length / PER) - 1));
+  $('news').innerHTML = (staleNote(d) ? `<li>${staleNote(d)}</li>` : '') + (list.length ? list.slice(NP.seoul * PER, NP.seoul * PER + PER).map(newsLi).join('') : '<li class="muted">최근 3일 관련 기사가 없어요.</li>');
+  pager('newsPager', list.length, 'seoul');
   $('otherSum').textContent = `인천·경기·지방 지하철·철도 소식 ${other.length}건 · 눌러서 보기`;
-  $('newsOther').innerHTML = other.map(newsLi).join('') || '<li class="muted">없어요.</li>';
+  NP.other = Math.min(NP.other, Math.max(0, Math.ceil(other.length / PER) - 1));
+  $('newsOther').innerHTML = other.slice(NP.other * PER, NP.other * PER + PER).map(newsLi).join('') || '<li class="muted">없어요.</li>';
+  pager('otherPager', other.length, 'other');
   const now = Date.now();
   const strike = d.items.filter(n => n.region !== 'other' && n.kind === 'strike' && !n.ended && now - new Date(n.time.replace(' ', 'T')).getTime() < 72 * 3600e3);
   const cut = (LINES?.lines || []).filter(l => l.ratio && l.ratio < 0.9);
