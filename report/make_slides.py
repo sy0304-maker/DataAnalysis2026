@@ -9,7 +9,7 @@ from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 SC = ROOT / "report" / "screens" / "final"
-OUT = ROOT / "report" / "발표자료_수정3.pptx"
+OUT = ROOT / "report" / "발표자료_최종.pptx"
 FONT = "Pretendard"
 TITLE = "체감 시간을 파악하는 서울 지하철 길찾기"
 REPO = "github.com/sy0304-maker/DataAnalysis2026"
@@ -116,8 +116,19 @@ def bullets(sl, x, y, w, h, head, items, fill, head_color=INK):
 
 # ---------- 표지 ----------
 sl = prs.slides.add_slide(BLANK)
-text(sl, 0.6, 2.7, 12.1, 1.1, TITLE, 44, bold=True, align=PP_ALIGN.CENTER)
-text(sl, 0.6, 3.95, 12.1, 0.6, "빠른 길보다 덜 힘든 길을 찾아 주는 사이트", 20, GREY, align=PP_ALIGN.CENTER)
+text(sl, 0.6, 2.2, 12.1, 1.1, TITLE, 44, bold=True, align=PP_ALIGN.CENTER)
+text(sl, 0.6, 3.4, 12.1, 0.6, "빠른 길보다 덜 힘든 길을 찾아 주는 사이트", 20, GREY, align=PP_ALIGN.CENTER)
+# 사이트와 같은 노선도: 노선 색 구간을 흰 역 동그라미로 이음
+x0, x1, yy, n = 1.2, 12.13, 5.0, 9
+for k in range(n):
+    a = x0 + (x1 - x0) * k / n; b = x0 + (x1 - x0) * (k + 1) / n
+    seg = sl.shapes.add_connector(1, Inches(a), Inches(yy), Inches(b), Inches(yy))
+    seg.line.color.rgb = rgb(LC[k]); seg.line.width = Pt(7)
+for k in range(n + 1):
+    d = 0.3; cx = x0 + (x1 - x0) * k / n
+    o = sl.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - d / 2), Inches(yy - d / 2), Inches(d), Inches(d))
+    o.fill.solid(); o.fill.fore_color.rgb = rgb(WHITE); o.shadow.inherit = False
+    o.line.color.rgb = rgb(LC[min(k, n - 1)]); o.line.width = Pt(3.5)
 
 # ---------- 문제 상황 ----------
 sl = content("아이디어를 얻은 문제 상황",
