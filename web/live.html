@@ -395,7 +395,6 @@ footer .meter .mb i { background: var(--amber); }
     <li><b>서울 열린데이터광장</b>지하철 시간표 · 실시간 도착 · 열차 위치 · 실시간 도시데이터</li>
     <li><b>서울교통공사</b>칸 혼잡도 · 환승 거리</li>
     <li><b>Google 뉴스</b>기사 제목 (원문은 각 언론사)</li>
-    <li><b>시범 조사</b>2026-11-16~24 평일 직접 수집 · 참고용</li>
   </ul></div>
   <div><h4>오늘 API 사용량</h4><div id="usage"></div><div class="muted" style="font-size:13px">하루 한도를 넘지 않도록 900회가 되면 새로 부르지 않고 저장해 둔 정보를 보여 줘요.</div></div>
 </div></footer>
@@ -682,7 +681,7 @@ function liveNote(lv) {
   return `<div class="livebar"><div class="lb-l"><span class="dotlive"></span>지금 ${esc(CTX.from)}역</div>
     <div class="lb-m"><b>${esc(x.end)}행${x.kind === '급행' ? ' 급행' : ''}</b><small>${esc(x.msg)}</small></div>
     <div class="lb-r">${e.med < 0.6 ? '곧 도착' : `약 ${r0(e.med)}분 뒤`}</div></div>
-    ${e.cal ? `<div class="lb-note">‘${esc(e.cal)}’ 안내 뒤에는 실제로 평균 ${f1(e.med)}분 뒤에 왔어요 (시범 조사)</div>` : ''}`;
+`;
 }
 function render() {
   const res = ROUTE;
@@ -780,7 +779,7 @@ function boardHtml(station, data, onlyLines, myLeg) {
   return `<div class="board"><div class="bh">🚉 ${esc(station)}<small>${esc((data._at || '').slice(11, 16))} 기준</small></div>${staleNote(data)}
     ${items.length ? items.map(({ r, e }) => `<div class="r${mine(r) ? ' mine' : ''}">${badge(r.line)}<div class="to">${esc(r.end)}행 <span style="color:#b4bcc8">· ${esc(String(r.to).match(/(\S+)방면/)?.[1] || '')} 방면</span>${r.kind === '급행' ? '<span class="xp">급행</span>' : ''}${r.last ? '<span class="xp">막차</span>' : ''}${mine(r) ? '<span class="me">내가 탈 방향</span>' : ''}<small>${esc(r.msg)}</small></div>
       <div class="eta">${e ? (e.med < 0.6 ? '곧 도착' : `약 ${r0(e.med)}분`) : '—'}<small>${e && e.p90 > e.med + 0.5 ? `늦으면 ${r0(e.p90)}분` : ''}</small></div></div>`).join('') : '<div class="foot">지금 들어오는 열차 정보가 없어요</div>'}
-    <div class="foot">‘약 N분’은 안내 문구를 시범 조사 때의 실제 도착 기록으로 보정한 값이에요.</div></div>`;
+    <div class="foot">‘약 N분’은 도착 안내 문구로 계산한 예상 시간이에요.</div></div>`;
 }
 
 // ---------- 장소 ----------
