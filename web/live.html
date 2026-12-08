@@ -85,6 +85,10 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .hero { display: flex; gap: 24px; align-items: center; justify-content: space-between; }
 .hero svg { flex: none; width: 330px; height: auto; }
 @media (max-width: 760px) { .hero svg { display: none; } }
+/* 맨 위 그림 띠 */
+.banner { background: linear-gradient(#f3f7fc, #fff); border-bottom: 1px solid var(--line); }
+.banner svg { display: block; width: 100%; max-width: 1100px; height: auto; margin: 0 auto; padding: 14px 20px 6px; }
+@media (max-width: 600px) { .banner svg { padding: 8px 6px 2px; } }
 /* 검색 */
 .search { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
 .field { display: flex; flex-direction: column; gap: 4px; }
@@ -244,6 +248,32 @@ footer .meter .mb i { background: var(--amber); }
 </style>
 </head>
 <body>
+<div class="banner"><svg viewBox="0 0 1100 130" preserveAspectRatio="xMidYMid meet" role="img" aria-label="승강장에서 기다리는 사람, 노선 위를 달리는 열차 세 칸(여유·서서·붐빔), 체감 시간 전광판과 피로도 막대 그림">
+  <line x1="0" y1="112" x2="1100" y2="112" stroke="#00a84d" stroke-width="7"/>
+  <line x1="0" y1="112" x2="250" y2="112" stroke="#0052a4" stroke-width="7"/>
+  <line x1="880" y1="112" x2="1100" y2="112" stroke="#ef7c1c" stroke-width="7"/>
+  <circle cx="120" cy="112" r="8" fill="#fff" stroke="#0052a4" stroke-width="4"/>
+  <circle cx="250" cy="112" r="11" fill="#fff" stroke="#15181d" stroke-width="3.5"/><circle cx="250" cy="112" r="4.5" fill="#15181d"/>
+  <circle cx="880" cy="112" r="11" fill="#fff" stroke="#15181d" stroke-width="3.5"/><circle cx="880" cy="112" r="4.5" fill="#15181d"/>
+  <circle cx="1000" cy="112" r="8" fill="#fff" stroke="#ef7c1c" stroke-width="4"/>
+  <!-- 승강장: 방면 표지판, 시계, 기다리는 사람 -->
+  <rect x="40" y="18" width="150" height="30" rx="5" fill="#2b3038"/><rect x="40" y="18" width="7" height="30" fill="#00a84d"/>
+  <text x="122" y="39" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">➜ 강남 방면</text>
+  <line x1="115" y1="48" x2="115" y2="60" stroke="#15181d" stroke-width="3"/>
+  <circle cx="215" cy="40" r="16" fill="#fff" stroke="#15181d" stroke-width="3"/><line x1="215" y1="40" x2="215" y2="30" stroke="#15181d" stroke-width="3" stroke-linecap="round"/><line x1="215" y1="40" x2="223" y2="44" stroke="#ef7c1c" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="80" cy="70" r="5.5" fill="#15181d"/><rect x="74" y="78" width="12" height="24" rx="5" fill="#15181d"/><circle cx="150" cy="70" r="5.5" fill="#15181d"/><rect x="144" y="78" width="12" height="24" rx="5" fill="#15181d"/>
+  <rect x="30" y="100" width="200" height="4" rx="2" fill="#c9ced6"/>
+  <!-- 열차 세 칸 -->
+  <rect x="270" y="22" width="200" height="72" rx="14" fill="#fff" stroke="#15181d" stroke-width="3"/><rect x="271.5" y="72" width="197" height="8" fill="#0052a4"/><rect x="284" y="34" width="66" height="32" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><rect x="390" y="34" width="66" height="32" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><rect x="356" y="30" width="28" height="62" rx="3" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><line x1="370" y1="30" x2="370" y2="92" stroke="#15181d" stroke-width="2"/><circle cx="304" cy="46" r="5" fill="#15181d"/><path d="M299 53h10v7h7v6h-17z" fill="#15181d"/><circle cx="420" cy="46" r="5" fill="#15181d"/><path d="M415 53h10v7h7v6h-17z" fill="#15181d"/><circle cx="300" cy="96" r="6.5" fill="#15181d"/><circle cx="330" cy="96" r="6.5" fill="#15181d"/><circle cx="410" cy="96" r="6.5" fill="#15181d"/><circle cx="440" cy="96" r="6.5" fill="#15181d"/><rect x="476" y="22" width="200" height="72" rx="14" fill="#fff" stroke="#15181d" stroke-width="3"/><rect x="477.5" y="72" width="197" height="8" fill="#0052a4"/><rect x="490" y="34" width="66" height="32" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><rect x="596" y="34" width="66" height="32" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><rect x="562" y="30" width="28" height="62" rx="3" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><line x1="576" y1="30" x2="576" y2="92" stroke="#15181d" stroke-width="2"/><circle cx="516" cy="44" r="5" fill="#15181d"/><rect x="511" y="51" width="10" height="15" rx="4" fill="#15181d"/><line x1="580" y1="34" x2="580" y2="40" stroke="#15181d" stroke-width="2"/><circle cx="580" cy="42" r="2.5" fill="none" stroke="#15181d" stroke-width="2"/><circle cx="583" cy="50" r="5" fill="#15181d"/><rect x="578" y="57" width="10" height="20" rx="4" fill="#15181d"/><circle cx="626" cy="44" r="5" fill="#15181d"/><rect x="621" y="51" width="10" height="15" rx="4" fill="#15181d"/><circle cx="506" cy="96" r="6.5" fill="#15181d"/><circle cx="536" cy="96" r="6.5" fill="#15181d"/><circle cx="616" cy="96" r="6.5" fill="#15181d"/><circle cx="646" cy="96" r="6.5" fill="#15181d"/><rect x="682" y="22" width="200" height="72" rx="14" fill="#fff" stroke="#15181d" stroke-width="3"/><rect x="683.5" y="72" width="197" height="8" fill="#0052a4"/><rect x="696" y="34" width="66" height="32" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><rect x="802" y="34" width="66" height="32" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><rect x="768" y="30" width="28" height="62" rx="3" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/><line x1="782" y1="30" x2="782" y2="92" stroke="#15181d" stroke-width="2"/><circle cx="700" cy="43" r="5" fill="#15181d"/><rect x="695" y="51" width="10" height="15" rx="4" fill="#15181d"/><circle cx="714" cy="45" r="5" fill="#15181d"/><rect x="709" y="53" width="10" height="15" rx="4" fill="#15181d"/><circle cx="728" cy="43" r="5" fill="#15181d"/><rect x="723" y="51" width="10" height="15" rx="4" fill="#15181d"/><circle cx="742" cy="45" r="5" fill="#15181d"/><rect x="737" y="53" width="10" height="15" rx="4" fill="#15181d"/><circle cx="806" cy="43" r="5" fill="#15181d"/><rect x="801" y="51" width="10" height="15" rx="4" fill="#15181d"/><circle cx="820" cy="45" r="5" fill="#15181d"/><rect x="815" y="53" width="10" height="15" rx="4" fill="#15181d"/><circle cx="834" cy="43" r="5" fill="#15181d"/><rect x="829" y="51" width="10" height="15" rx="4" fill="#15181d"/><circle cx="848" cy="45" r="5" fill="#15181d"/><rect x="843" y="53" width="10" height="15" rx="4" fill="#15181d"/><circle cx="712" cy="96" r="6.5" fill="#15181d"/><circle cx="742" cy="96" r="6.5" fill="#15181d"/><circle cx="822" cy="96" r="6.5" fill="#15181d"/><circle cx="852" cy="96" r="6.5" fill="#15181d"/>
+  <rect x="470" y="50" width="6" height="12" fill="#15181d"/><rect x="676" y="50" width="6" height="12" fill="#15181d"/>
+  <!-- 전광판, 피로도 -->
+  <rect x="910" y="14" width="160" height="34" rx="7" fill="#16191f"/>
+  <text x="990" y="37" text-anchor="middle" font-size="17" font-weight="800" fill="#ffb000" font-family="Consolas, monospace">체감 40분</text>
+  <text x="912" y="72" font-size="12.5" font-weight="700" fill="#505866">피로도</text>
+  <rect x="960" y="61" width="104" height="16" rx="4" fill="#fff" stroke="#15181d" stroke-width="2"/>
+  <rect x="964" y="65" width="22" height="8" rx="1.5" fill="#00a84d"/><rect x="990" y="65" width="22" height="8" rx="1.5" fill="#ffb000"/><rect x="1016" y="65" width="22" height="8" rx="1.5" fill="#ef7c1c"/>
+  <rect x="1064" y="65" width="4" height="8" fill="#15181d"/>
+</svg></div>
 <header>
   <div class="wrap bar">
     <div class="brand"><span class="dot"></span>체감 길찾기</div>
@@ -262,37 +292,8 @@ footer .meter .mb i { background: var(--amber); }
 <main class="wrap">
   <!-- 길찾기 -->
   <section id="v-route">
-    <div class="hero"><div>
     <h1>어디로 가세요?</h1>
     <p class="lead">공식 시간표와 실시간 정보로 기다림·갈아타기·혼잡까지 따져서 덜 힘든 길을 골라 드려요. (서울 지하철 1~9호선)</p>
-    </div><svg viewBox="0 0 340 176" role="img" aria-label="붐비는 지하철 칸과 노선, 체감 시간 전광판 그림">
-      <line x1="6" y1="160" x2="334" y2="160" stroke="#00a84d" stroke-width="7" stroke-linecap="round"/>
-      <circle cx="26" cy="160" r="8" fill="#fff" stroke="#00a84d" stroke-width="4"/>
-      <circle cx="170" cy="160" r="10" fill="#fff" stroke="#15181d" stroke-width="3.5"/><circle cx="170" cy="160" r="4" fill="#15181d"/>
-      <circle cx="314" cy="160" r="8" fill="#fff" stroke="#00a84d" stroke-width="4"/>
-      <rect x="40" y="46" width="264" height="92" rx="16" fill="#fff" stroke="#15181d" stroke-width="3"/>
-      <rect x="41.5" y="112" width="261" height="9" fill="#0052a4"/>
-      <rect x="58" y="60" width="56" height="42" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/>
-      <rect x="230" y="60" width="56" height="42" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/>
-      <rect x="132" y="56" width="40" height="80" rx="3" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/>
-      <line x1="152" y1="56" x2="152" y2="136" stroke="#15181d" stroke-width="2"/>
-      <rect x="180" y="60" width="38" height="42" rx="6" fill="#eaf1fa" stroke="#15181d" stroke-width="2"/>
-      <!-- 앉아서 가는 사람 -->
-      <circle cx="78" cy="76" r="5.5" fill="#15181d"/><path d="M72 84h12v10h8v8H72z" fill="#15181d"/>
-      <!-- 손잡이 잡고 선 사람 -->
-      <line x1="141" y1="62" x2="141" y2="70" stroke="#15181d" stroke-width="2"/><circle cx="141" cy="72" r="3" fill="none" stroke="#15181d" stroke-width="2"/>
-      <circle cx="145" cy="82" r="5.5" fill="#15181d"/><rect x="139" y="90" width="12" height="22" rx="5" fill="#15181d"/><line x1="141" y1="75" x2="142" y2="92" stroke="#15181d" stroke-width="3" stroke-linecap="round"/>
-      <!-- 붐비는 칸 -->
-      <circle cx="240" cy="70" r="5.5" fill="#15181d"/><rect x="234" y="78" width="12" height="20" rx="5" fill="#15181d"/><circle cx="256" cy="68" r="5.5" fill="#15181d"/><rect x="250" y="76" width="12" height="20" rx="5" fill="#15181d"/><circle cx="272" cy="72" r="5.5" fill="#15181d"/><rect x="266" y="80" width="12" height="20" rx="5" fill="#15181d"/>
-      <circle cx="199" cy="76" r="5.5" fill="#15181d"/><rect x="193" y="84" width="12" height="18" rx="5" fill="#15181d"/>
-      <circle cx="78" cy="138" r="7" fill="#15181d"/><circle cx="112" cy="138" r="7" fill="#15181d"/>
-      <circle cx="232" cy="138" r="7" fill="#15181d"/><circle cx="266" cy="138" r="7" fill="#15181d"/>
-      <!-- 전광판 -->
-      <rect x="200" y="6" width="134" height="30" rx="7" fill="#16191f"/>
-      <text x="267" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#ffb000" font-family="Consolas, monospace">체감 40분</text>
-      <circle cx="36" cy="22" r="15" fill="#fff" stroke="#15181d" stroke-width="3"/>
-      <line x1="36" y1="22" x2="36" y2="13" stroke="#15181d" stroke-width="3" stroke-linecap="round"/><line x1="36" y1="22" x2="43" y2="25" stroke="#ef7c1c" stroke-width="3" stroke-linecap="round"/>
-    </svg></div>
     <form class="card" id="form" autocomplete="off">
       <div class="search">
         <div class="field"><label for="from">출발역</label><input id="from" list="stList" placeholder="예: 동암" required><div class="stline" id="fromL"></div></div>
