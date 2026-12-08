@@ -150,6 +150,7 @@ footer td { padding: 5px 8px 5px 0; border-top: 1px solid var(--line); vertical-
 <div class="wrap">
   <div class="top">
     <div class="brand"><span class="dot"></span>지도 앱이 모르는 변수까지 읽는 길찾기</div>
+    <span class="clock" id="usage" title="오늘 API 호출 수 / 하루 한도">—</span>
     <span class="clock"><i></i><span id="clock">—</span></span>
   </div>
   <h1>지금 이 시간, <em>왜 붐비고 왜 늦는지</em>까지 보고 고르는 길</h1>
@@ -221,6 +222,7 @@ footer td { padding: 5px 8px 5px 0; border-top: 1px solid var(--line); vertical-
       <tr><td>서울교통공사 혼잡도·환승 거리 (공공데이터)</td><td>칸 혼잡도(30분 단위 평균), 환승 보행 시간</td></tr>
       <tr><td>Google 뉴스 RSS (비상업·교육용 표시)</td><td>파업·지연 기사 제목 — 원문은 각 언론사</td></tr>
     </table>
+    <p class="note">서울 열린데이터광장 키는 하루 호출 한도(약 1,000건)가 있어요. 같은 요청은 서버가 잠시 저장해 다시 쓰고(도착 30초, 운행 현황 10분, 장소 5분, 뉴스 15분), 900회에 닿으면 더 부르지 않고 마지막 값을 보여요. 오른쪽 위에 오늘 사용량이 보여요.</p>
   </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -250,7 +252,15 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add
 const LVL_COL = { '여유': 'var(--c-free)', '보통': 'var(--c-norm)', '약간 붐빔': 'var(--c-busy)', '붐빔': 'var(--c-full)' };
 const LVL_N = { '여유': 1, '보통': 2, '약간 붐빔': 3, '붐빔': 4 };
 const lvlTag = l => l ? `<span class="lvl" style="background:${LVL_COL[l] || '#8a919e'}">${esc(l)}</span>` : '<small>자료 없음</small>';
-const staleNote = d => d?._stale ? `<div class="stale">⚠ 실시간 호출 실패, ${esc(d._at)}에 받은 값을 보여요</div>` : '';
+const staleNote = d => d?._stale ? `<div class="stale">⚠ ${/한도 보호/.test(d._stale) ? '오늘 API 호출 한도에 가까워 새로 부르지 않고' : '실시간 호출 실패,'} ${esc(d._at)}에 받은 값을 보여요</div>` : '';
+async function drawUsage() {
+  const u = await api('/api/usage');
+  if (!u?.items) return;
+  $('usage').innerHTML = u.items.filter(x => x.limit).map(x => {
+    const r = x.used / x.limit, col = r >= 0.9 ? 'var(--red)' : r >= 0.7 ? 'var(--c-busy)' : 'var(--ink-2)';
+    return `${esc(x.name.replace('서울 ', ''))} <b style="color:${col}">${x.used}</b>/${x.limit.toLocaleString()}회`;
+  }).join(' · ');
+}
 
 // ---------- 상태 ----------
 let B = null, NEWS = null, LINES = null;
@@ -627,7 +637,7 @@ async function refreshLive() {
   ARR = {};
   if (Date.now() - placeAt > 5 * 60e3) { PLACE_CACHE = {}; placeAt = Date.now(); }
   [LINES, NEWS] = await Promise.all([api('/api/lines'), api('/api/news')]);
-  drawLines(); drawNews(); drawRoute(); drawPlace();
+  drawLines(); drawNews(); await drawRoute(); await drawPlace(); drawUsage();
 }
 (async () => {
   tick(); setInterval(tick, 1000);

@@ -12,6 +12,11 @@
   /api/place?name=강남역        서울시 실시간 도시데이터 (citydata): 혼잡도·예측·날씨·행사·사고·주변 역
   /api/places                   도시데이터 장소 120곳 목록
   /api/news                     Google 뉴스 RSS 로 지하철 파업·지연 기사 모아 분류
+  /api/usage                    오늘 API 별 호출 수와 한도
+
+일일 한도: 서울 실시간 지하철 키는 하루 1,000건으로 알려져 있음(열린데이터광장 마이페이지에서 확인).
+실패한 호출도 차감되므로 호출 전에 세고, SOFT_CAP 에 닿으면 더 부르지 않고 마지막 값을 보여 줌.
+수집기(collector.py)와 같은 키를 쓰므로 수집기가 돌던 날은 그 호출도 함께 셈 (data/_calls).
 """
 import json
 import re
@@ -33,8 +38,35 @@ ENV = load_env()
 LINES = {"1001": "1호선", "1002": "2호선", "1003": "3호선", "1004": "4호선", "1005": "5호선", "1006": "6호선",
          "1007": "7호선", "1008": "8호선", "1009": "9호선", "1063": "경의중앙선"}
 TTL = {"arrival": 30, "lines": 600, "place": 300, "news": 900}
+# 키 그룹: (화면 이름, 일일 한도로 알려진 값, 여기서 멈출 값)
+LIMITS = {"subway": ("서울 실시간 지하철", 1000, 900), "seoul": ("서울 열린데이터 일반", 1000, 900), "news": ("Google 뉴스 RSS", None, None)}
 
 _mem, _lock = {}, threading.Lock()
+
+
+class OverCap(Exception):
+    pass
+
+
+def _usage_file():
+    return CACHE_DIR / f"usage-{dt.date.today().isoformat()}.json"
+
+
+def usage():
+    f = _usage_file()
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def count_call(group, n=1):
+    """호출 전에 n 회를 세고, 멈출 값을 넘으면 OverCap"""
+    with _lock:
+        u = usage()
+        cap = LIMITS[group][2]
+        if cap is not None and u.get(group, 0) + n > cap:
+            raise OverCap(f"오늘 {LIMITS[group][0]} 호출 {u.get(group, 0)}회 — 한도 보호({cap}회)로 멈춤")
+        u[group] = u.get(group, 0) + n
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        _usage_file().write_text(json.dumps(u), encoding="utf-8")
 
 
 def cached(kind, key, fn):
@@ -67,6 +99,7 @@ def cached(kind, key, fn):
 
 # ---------- 지하철 ----------
 def subway(svc, target, n=60):
+    count_call("subway")
     url = f"http://swopenapi.seoul.go.kr/api/subway/{quote(ENV['SEOUL_SUBWAY_REALTIME_KEY'])}/json/{svc}/0/{n}/{quote(target)}"
     d = json.loads(http_get(url))
     err = d.get("errorMessage") or {}
@@ -104,6 +137,9 @@ def get_lines():
         return {"line": lid, "name": nm, "now": len(trains), "express": exp,
                 "base": b["med"] if b else None, "base_n": b["n"] if b else 0}
 
+    u, cap = usage().get("subway", 0), LIMITS["subway"][2]
+    if u + len(LINES) > cap:
+        raise OverCap(f"오늘 서울 실시간 지하철 호출 {u}회 — 한도 보호({cap}회)로 멈춤")
     with ThreadPoolExecutor(5) as ex:
         res = list(ex.map(one, LINES.items()))
     return {"slot": slot, "lines": res}
@@ -111,6 +147,7 @@ def get_lines():
 
 # ---------- 도시데이터 ----------
 def get_place(name):
+    count_call("seoul")
     url = f"http://openapi.seoul.go.kr:8088/{ENV['SEOUL_OPENAPI_KEY']}/json/citydata/1/5/{quote(name)}"
     d = json.loads(http_get(url))
     c = d.get("CITYDATA")
@@ -158,6 +195,7 @@ METRO = [f"{i}호선" for i in range(1, 9)]                                     
 def get_news():
     seen, items = set(), []
     for q_ in NEWS_Q:
+        count_call("news")
         url = "https://news.google.com/rss/search?q=" + quote(q_ + " when:3d") + "&hl=ko&gl=KR&ceid=KR:ko"
         s = http_get(url)
         for it in re.findall(r"<item>(.*?)</item>", s, re.S):
@@ -220,6 +258,10 @@ class H(SimpleHTTPRequestHandler):
             self.send_json(cached("place", q["name"], lambda: get_place(q["name"])))
         elif u.path == "/api/places":
             self.send_json(PLACES)
+        elif u.path == "/api/usage":
+            u_ = usage()
+            self.send_json({"date": dt.date.today().isoformat(),
+                            "items": [{"key": k, "name": v[0], "used": u_.get(k, 0), "limit": v[1], "stop": v[2]} for k, v in LIMITS.items()]})
         elif u.path == "/api/news":
             self.send_json(cached("news", "all", get_news))
         else:
