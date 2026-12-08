@@ -112,6 +112,7 @@ for (line, nm) in list(ADJ):
 
 # 환승 보행
 WALK = {}
+WALK_M = {}                                     # 환승 통로 거리(m). 자료 없는 환승역은 없음
 with open(STATIC / "transfer_distance.csv", encoding="utf-8") as fh:
     for r in csv.DictReader(fh):
         a, b = r["호선"], r["환승노선"]
@@ -120,6 +121,7 @@ with open(STATIC / "transfer_distance.csv", encoding="utf-8") as fh:
         if a and b:
             nm = SAME_STATION.get(fix(r["환승역"]), fix(r["환승역"]))
             WALK[(nm, a, b)] = WALK[(nm, b, a)] = round(int(r["소요_초"]) / 60, 1)
+            WALK_M[(nm, a, b)] = WALK_M[(nm, b, a)] = int(r["거리_m"])
 
 # 칸 혼잡도 (요일 첫 글자, 노선, 역, 방향, 시) → 평균 %
 CROWD = defaultdict(list)
@@ -305,7 +307,8 @@ def evaluate(legs, exp_flags, d):
                          "ride": round(st.median(rides), 1), "wait": round(st.mean(waits), 1),
                          "crowd": crowd, "crowd_max": round(max(cs)) if cs else None, "cw": round(crowd_weight(crowd), 2),
                          "dep": hhmm(p["dep"]), "arr": hhmm(p["arr"]), "train_x": p["x"], "dest": p["dest"], "approx": p["rev"]})
-    return {"legs": out_legs, "walk": walks,
+    walk_m = [WALK_M.get((SAME_STATION.get(legs[i]["o"], legs[i]["o"]), legs[i - 1]["l"], legs[i]["l"])) for i in range(1, len(legs))]
+    return {"legs": out_legs, "walk": walks, "walk_m": walk_m,
             "ride": round(sum(l["ride"] for l in out_legs), 1),
             "wait": round(st.mean(s["wait"] for s in ok), 1),
             "p50": round(tot[len(tot) // 2], 1), "p90": round(tot[int(len(tot) * .9)], 1), "min": round(tot[0], 1),
