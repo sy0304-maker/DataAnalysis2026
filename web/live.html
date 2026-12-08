@@ -211,20 +211,27 @@ details.how td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vert
 .nfilter button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 5px 14px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
 .nfilter button[aria-pressed=true] { background: var(--board); border-color: var(--board); color: #fff; font-weight: 700; }
 details.other { margin-top: 18px; }
-details.other > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); list-style: none; }
+details.other { margin-top: 28px; }
+details.other > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 14px 20px; border: 1px dashed #b9bfc9; border-radius: 16px; background: #fff; list-style: none; display: flex; align-items: center; gap: 10px; }
+details.other > summary::before { content: "다른 지역"; font-size: 12px; font-weight: 800; color: #fff; background: var(--ink-3); border-radius: 99px; padding: 2px 10px; }
 details.other > summary::-webkit-details-marker { display: none; }
 details.other[open] > summary { border-radius: 16px 16px 0 0; }
 details.other .card { border-top: 0; border-radius: 0 0 16px 16px; }
 .err { color: var(--red); }
 .stale { color: #a06a00; font-size: 13px; margin-bottom: 8px; }
 .loading { color: var(--ink-3); padding: 20px 0; }
-footer { border-top: 1px solid var(--line); padding: 28px 0 48px; font-size: 14px; color: var(--ink-2); background: var(--soft); }
+footer { padding: 32px 0 48px; font-size: 14px; color: #aeb5c1; background: var(--board); margin-top: 40px; }
+footer .stripe { margin: -32px 0 28px; }
 .fgrid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; }
 @media (max-width: 720px) { .fgrid { grid-template-columns: 1fr; } }
-footer h4 { font-size: 13px; color: var(--ink-3); margin: 0 0 10px; letter-spacing: .02em; }
+footer h4 { font-size: 13px; color: #8b93a1; margin: 0 0 10px; letter-spacing: .02em; }
 footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 footer li { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
-footer li b { color: var(--ink); }
+footer li b { color: #fff; }
+footer .muted { color: #8b93a1 !important; }
+footer .meter .mt b { color: var(--amber); }
+footer .meter .mb { background: var(--board-2); }
+footer .meter .mb i { background: var(--amber); }
 #linesNote { margin-bottom: 12px; }
 .meter { margin-bottom: 12px; }
 .meter .mt { display: flex; justify-content: space-between; font-size: 13.5px; }
@@ -341,7 +348,7 @@ footer li b { color: var(--ink); }
   </section>
 </main>
 
-<footer><div class="wrap fgrid">
+<footer><div class="stripe" id="fstripe"></div><div class="wrap fgrid">
   <div><h4>쓰는 데이터</h4><ul>
     <li><b>서울 열린데이터광장</b>지하철 시간표 · 실시간 도착 · 열차 위치 · 실시간 도시데이터</li>
     <li><b>서울교통공사</b>칸 혼잡도 · 환승 거리</li>
@@ -807,7 +814,7 @@ function drawNews() {
   $('nfilter').onclick = e => { const b = e.target.closest('button'); if (b) { NF = b.dataset.k; drawNews(); } };
   const list = seoul.filter(F[NF][1]);
   $('news').innerHTML = (staleNote(d) ? `<li>${staleNote(d)}</li>` : '') + (list.length ? list.map(newsLi).join('') : '<li class="muted">최근 3일 관련 기사가 없어요.</li>');
-  $('otherSum').textContent = `다른 지역 지하철·철도 소식 ${other.length}건 ▾`;
+  $('otherSum').textContent = `인천·경기·지방 지하철·철도 소식 ${other.length}건 · 눌러서 보기`;
   $('newsOther').innerHTML = other.map(newsLi).join('') || '<li class="muted">없어요.</li>';
   const now = Date.now();
   const strike = d.items.filter(n => n.region !== 'other' && n.kind === 'strike' && !n.ended && now - new Date(n.time.replace(' ', 'T')).getTime() < 72 * 3600e3);
@@ -833,7 +840,7 @@ function drawNews() {
   $('placeQ').onchange = () => pickPlace($('placeQ').value.trim());
   const qs = new URLSearchParams(location.search);
   if (qs.get('from') && qs.get('to')) { $('from').value = qs.get('from'); $('to').value = qs.get('to'); stBadges('from'); stBadges('to'); }
-  document.querySelector('.stripe').innerHTML = ['1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009'].map(l => `<i style="background:var(--l${l})"></i>`).join('');
+  document.querySelectorAll('.stripe').forEach(el => el.innerHTML = ['1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009'].map(l => `<i style="background:var(--l${l})"></i>`).join(''));
   await refreshLive();
   if ($('from').value && $('to').value && !S.last) runRoute(true);
   show();
