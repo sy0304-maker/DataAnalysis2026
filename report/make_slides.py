@@ -63,11 +63,11 @@ def badge(sl, x, y, d, color, label, size=16):
     return c
 
 
-def pic(sl, name, x, y, w, h, border=True):
+def pic(sl, name, x, y, w, h, border=True, top=False):
     """박스 안에 비율 유지해서 넣기 (가운데 정렬)"""
     iw, ih = Image.open(SC / f"{name}.png").size
     s = min(w / iw, h / ih); pw, ph = iw * s, ih * s
-    p = sl.shapes.add_picture(str(SC / f"{name}.png"), Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), Inches(pw), Inches(ph))
+    p = sl.shapes.add_picture(str(SC / f"{name}.png"), Inches(x + (w - pw) / 2), Inches(y if top else y + (h - ph) / 2), Inches(pw), Inches(ph))
     if border: p.line.color.rgb = rgb(LINE); p.line.width = Pt(0.75)
     return p
 
@@ -118,6 +118,7 @@ def bullets(sl, x, y, w, h, head, items, fill, head_color=INK):
 sl = prs.slides.add_slide(BLANK)
 text(sl, 0.6, 2.2, 12.1, 1.1, TITLE, 44, bold=True, align=PP_ALIGN.CENTER)
 text(sl, 0.6, 3.4, 12.1, 0.6, "빠른 길보다 덜 힘든 길을 찾아 주는 사이트", 20, GREY, align=PP_ALIGN.CENTER)
+text(sl, 0.6, 6.75, 8, 0.4, [[("GitHub  ", {"bold": True, "color": INK}), (REPO, {})]], 14, GREY)
 # 사이트와 같은 노선도: 노선 색 구간을 흰 역 동그라미로 이음
 x0, x1, yy, n = 1.2, 12.13, 5.0, 9
 for k in range(n):
@@ -155,7 +156,7 @@ text(sl, 8.7, 1.6, 4.0, 5.0, [
     "출퇴근 시간 1~9호선 열차 위치, 주요 환승역 도착 안내, 공연이 끝나는 밤 공연장 주변 역을 모아 시간표와 비교했습니다."], 17, space=4, ls=1.3)
 
 # ---------- 인증키 ----------
-sl = content("시범 사이트에 쓴 인증키",
+sl = content("사용한 인증키",
              "공공데이터 인증키 세 개를 발급받았습니다. 키마다 부를 수 있는 API가 달라서, 시범 사이트와 최종 사이트에서 각각 이렇게 썼습니다.")
 table(sl, 0.6, 1.45, (2.55, 3.35, 3.0, 3.23), [
     ("등록한 인증키", "이 키로 부른 API", "시범 사이트에서", "최종 사이트에서"),
@@ -175,19 +176,12 @@ bullets(sl, 7.05, 1.5, 5.68, 3.7, "그래서 최종 사이트는",
         ["공식 시간표와 실시간 정보만 사용", "서울 1~9호선 모든 역에서 계산", "시범 데이터에는 기대지 않음"], TINT, BLUE)
 
 # ---------- 체감 시간 계산 ----------
-sl = content("최종 사이트: 체감 시간 계산",
-             "같은 1분이라도 상황에 따라 다르게 셉니다. 기다리거나 걷는 1분은 열차 안 1분보다 더 길게, 붐비는 열차는 더 길게 셉니다. 열차를 놓쳤을 때 늦어지는 시간도 더합니다. 무게는 교통 연구에서 쓰는 값을 가져왔습니다.")
-text(sl, 0.6, 1.35, 12.1, 0.5, "같은 1분이라도 상황에 따라 다르게 세어서 더합니다.", 18, GREY)
-items = [("열차 안", "붐빌수록\n더 길게 셈"), ("기다림", "열차 안보다\n더 길게 셈"),
-         ("환승 걷기", "더 길게 세고,\n갈아타는 부담도 더함"), ("놓칠 때", "열차를 놓쳐\n늦어지는 시간도 더함")]
-for i, (k, d) in enumerate(items):
-    x = 0.6 + i * 3.1
-    box(sl, x, 2.2, 2.85, 2.6, SOFT)
-    text(sl, x + 0.35, 2.5, 2.2, 0.5, k, 22, BLUE, True)
-    text(sl, x + 0.35, 3.2, 2.3, 1.4, d.split("\n"), 17, space=0, ls=1.3)
-text(sl, 0.6, 5.3, 12.1, 1.2, [
-    "출발 시각을 조금씩 바꿔 가며 여러 번 계산해서, 보통일 때와 운이 나쁠 때를 같이 봅니다.",
-    "버튼으로 ‘빠르게’, ‘덜 갈아타기’, ‘덜 붐비기’ 같은 선호를 고르면 기준이 바뀝니다."], 17, GREY, space=10, ls=1.3)
+sl = content("최종 결과물",
+             "최종 사이트입니다. 출발역과 도착역, 선호를 고르면 덜 힘든 길과 도착 시각, 타는 방향을 보여 줍니다. 체감 시간은 같은 1분이라도 상황에 따라 다르게 셉니다. 기다리거나 걷는 1분은 열차 안보다 길게, 붐비는 열차는 더 길게 세고, 열차를 놓쳤을 때 늦어지는 시간도 더합니다.")
+for k, (img, lab) in enumerate([("s_main", "출발역 · 도착역 · 선호 고르기"), ("s_card", "덜 힘든 길 추천 결과")]):
+    x = 0.6 + k * 6.2
+    text(sl, x, 1.4, 5.9, 0.45, lab, 17, GREY, True)
+    pic(sl, img, x, 1.95, 5.9, 4.8, top=True)
 
 # ---------- 최종 사이트 기능 ----------
 sl = content("최종 사이트의 주요 기능",
@@ -256,8 +250,7 @@ bullets(sl, 8.93, 1.5, 3.8, 4.1, "발전 가능성", ["설문으로 무게 다�
 
 # ---------- 감사합니다 ----------
 sl = prs.slides.add_slide(BLANK)
-text(sl, 0.6, 2.6, 12.1, 1.2, "감사합니다", 48, bold=True, align=PP_ALIGN.CENTER)
-text(sl, 0.6, 3.9, 12.1, 0.5, REPO, 18, GREY, align=PP_ALIGN.CENTER)
+text(sl, 0.6, 3.1, 12.1, 1.2, "감사합니다", 48, bold=True, align=PP_ALIGN.CENTER)
 
 prs.core_properties.author = ""
 prs.core_properties.title = TITLE
