@@ -350,6 +350,7 @@ footer .meter .mb i { background: var(--amber); }
         <div class="field"><label>무엇이 중요한가요?</label>
           <div class="seg" id="pref">
             <button type="button" data-v="base" aria-pressed="true">균형</button>
+            <button type="button" data-v="fast">빠르게</button>
             <button type="button" data-v="xfer">덜 갈아타기</button>
             <button type="button" data-v="seat">덜 붐비기</button>
             <button type="button" data-v="ontime">늦지 않기</button>
@@ -468,6 +469,7 @@ async function drawUsage() {
 // ---------- 길찾기 ----------
 const PREF = {
   base:   { name: '균형',       crowd: 1,   wait: 2, walk: 2, xfer: 5,  risk: 1 },
+  fast:   { name: '빠르게',     fast: true },
   xfer:   { name: '덜 갈아타기', crowd: 1,   wait: 2, walk: 3, xfer: 12, risk: 1 },
   seat:   { name: '덜 붐비기',   crowd: 2.5, wait: 2, walk: 2, xfer: 5,  risk: 1 },
   ontime: { name: '늦지 않기',   crowd: 1,   wait: 2, walk: 2, xfer: 5,  risk: 3 },
@@ -555,6 +557,7 @@ const lineState = id => LINES?.lines?.find(x => x.line === id);
 const cutFactor = id => { const s = lineState(id); return s?.ratio && s.ratio < 0.9 ? s.ratio : null; };
 
 function score(r, w, weather) {
+  if (w.fast) return { ride: r.now_total, wait: 0, xfer: 0, risk: 0, total: r.now_total + r.p50 / 1000, cut: 0 };   // 가장 빨리 도착하는 길
   const bad = weather && (weather.rainy || Number(weather.temp) <= -5 || Number(weather.temp) >= 30);
   const soon = CTX.now || (CTX.d - new Date()) < 2 * 3600e3;
   const cut = soon ? sum(r.legs.map(l => { const c = cutFactor(l.l); return c ? l.wait * (1 / c - 1) : 0; })) : 0;
@@ -636,7 +639,7 @@ function reasons(best, ref, weather) {
     else if (a.xfer === b.xfer && a.xfer > 0 && sum(b.walk) - sum(a.walk) >= 1) out.push({ k: 'pro', t: `환승 통로가 ${r0(sum(b.walk) - sum(a.walk))}분 짧아요`, d: `걷는 시간 이 길 ${r0(sum(a.walk))}분 · 비교한 길 ${r0(sum(b.walk))}분`, s: '서울교통공사 환승 거리' });
     const ca = a.legs.map(l => l.crowd).filter(x => x != null), cb = b.legs.map(l => l.crowd).filter(x => x != null);
     if (ca.length && cb.length && Math.max(...cb) - Math.max(...ca) >= 15) out.push({ k: 'pro', t: '덜 붐벼요', d: `가장 붐비는 구간이 정원의 ${Math.max(...ca)}% · 비교한 길은 ${Math.max(...cb)}%`, s: '서울교통공사 혼잡도 통계' });
-    if ((b.p90 - b.p50) - (a.p90 - a.p50) >= 1.5) out.push({ k: 'pro', t: '열차를 놓쳐도 덜 늦어요', d: `운이 나쁜 날도 ${r0(a.p90)}분 안에 도착 · 비교한 길은 ${r0(b.p90)}분까지`, s: '시간표로 30번 계산' });
+    if ((b.p90 - b.p50) - (a.p90 - a.p50) >= 1.5 && b.p90 - a.p90 >= 1) out.push({ k: 'pro', t: '열차를 놓쳐도 덜 늦어요', d: `운이 나쁜 날도 ${r0(a.p90)}분 안에 도착 · 비교한 길은 ${r0(b.p90)}분까지`, s: '시간표로 30번 계산' });
     if (a.ride - b.ride >= 1) out.push({ k: 'con', t: `대신 열차를 ${r0(a.ride - b.ride)}분 더 타요`, d: '' });
     if (a.wait - b.wait >= 1) out.push({ k: 'con', t: `대신 ${r0(a.wait - b.wait)}분 더 기다려요`, d: a.legs.some(l => l.exp) ? '급행이 올 때까지 기다리기 때문이에요' : '' });
     if (a.xfer > b.xfer) out.push({ k: 'con', t: `대신 ${a.xfer - b.xfer}번 더 갈아타요`, d: '' });
@@ -644,7 +647,8 @@ function reasons(best, ref, weather) {
   a.legs.filter(l => l.crowd != null && l.crowd >= 70).forEach(l => out.push({ k: 'info', t: `${LNAME(l.l)} ${l.o}→${l.d} 구간은 붐벼요`, d: `이 시간 평균 정원의 ${l.crowd}% · ${crowdWord(l.crowd)}`, s: '서울교통공사 혼잡도 통계' }));
   if (best.p.cut > 0.3) out.push({ k: 'info', t: '지금 열차가 평소보다 적어요', d: a.legs.filter(l => cutFactor(l.l)).map(l => `${LNAME(l.l)} 시간표의 ${r0(cutFactor(l.l) * 100)}%`).join(', ') + ' · 기다림을 늘려 계산했어요', s: '실시간 열차 위치' });
   if (weather?.rainy) out.push({ k: 'info', t: '비·눈 소식이 있어요', d: '환승 때 걷는 부담을 더 크게 봤어요', s: '서울시 도시데이터 날씨' });
-  if (S.pref !== 'base') out.push({ k: 'info', t: `‘${PREF[S.pref].name}’ 기준으로 골랐어요`, d: `${({ xfer: '갈아타기', seat: '붐빔', ontime: '늦을 가능성' })[S.pref]}을 더 무겁게 봤어요` });
+  if (S.pref === 'fast') out.push({ k: 'info', t: '‘빠르게’ 기준으로 골랐어요', d: '기다림·갈아타기·혼잡은 따지지 않고 가장 빨리 도착하는 길이에요' });
+  else if (S.pref !== 'base') out.push({ k: 'info', t: `‘${PREF[S.pref].name}’ 기준으로 골랐어요`, d: `${({ xfer: '갈아타기', seat: '붐빔', ontime: '늦을 가능성' })[S.pref]}을 더 무겁게 봤어요` });
   return out;
 }
 const ICON = { pro: '✓', con: '!', info: 'i' };
@@ -708,7 +712,9 @@ function render() {
   </div>`;
 
   const b = best.r, sameApp = app === best, lv = liveFirst(b);
-  const lead = sameApp
+  const lead = S.pref === 'fast'
+    ? `지금 출발하면 가장 빨리 도착하는 길이에요.${sameApp ? ' 지도 앱이 추천하는 길과 같아요.' : ''}`
+    : sameApp
     ? (ref ? `가장 빠른 길이 기다림·갈아타기·혼잡까지 따져도 가장 덜 힘들어요. 지도 앱(가장 빠른 길 기준)이 추천하는 길과 같아요.` : '이 구간은 이 길 하나뿐이에요.')
     : `지도 앱은 가장 빠른 <b>${esc(choiceText(app.r))}</b>(지금 출발하면 ${r0(app.r.now_total)}분)을 추천해요. 하지만 기다림·갈아타기·혼잡까지 따지면 이 길이 덜 힘들어요.`;
   const closeTxt = ref && Math.abs(ref.p.total - best.p.total) < 1.5 ? '아래 다른 선택지와 차이가 크지 않아요. 편한 쪽으로 가도 괜찮아요.' : '';
@@ -901,6 +907,7 @@ function drawNews() {
   $('placeEx').onclick = e => { const b = e.target.closest('button'); if (b) pickPlace(b.dataset.n); };
   $('placeQ').onchange = () => pickPlace($('placeQ').value.trim());
   const qs = new URLSearchParams(location.search);
+  if (PREF[qs.get('pref')]) { S.pref = qs.get('pref'); $('pref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === S.pref)); }
   if (qs.get('from') && qs.get('to')) { $('from').value = qs.get('from'); $('to').value = qs.get('to'); stBadges('from'); stBadges('to'); }
   document.querySelectorAll('.stripe').forEach(el => el.innerHTML = ['1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009'].map(l => `<i style="background:var(--l${l})"></i>`).join(''));
   await refreshLive();
