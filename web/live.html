@@ -106,6 +106,11 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .seg button { flex: 1; border: 0; background: #fff; padding: 11px 8px; cursor: pointer; font-size: 14.5px; border-left: 1px solid var(--line); white-space: nowrap; }
 .seg button:first-child { border-left: 0; }
 .seg button[aria-pressed=true] { background: var(--navy); color: #fff; font-weight: 700; }
+.prefdesc { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.5; }
+.prefdesc b { color: var(--navy); }
+.prefdesc .pk { display: inline-block; font-size: 12px; font-weight: 800; color: #fff; background: var(--ink-3); border-radius: 5px; padding: 0 6px; margin-right: 6px; vertical-align: 1px; }
+.row2 { align-items: start !important; }
+.row2 .go { align-self: start; margin-top: 25px; }
 .go { border: 0; background: var(--navy); color: #fff; border-radius: 10px; padding: 12px 22px; font-weight: 700; cursor: pointer; font-size: 16px; }
 .examples { margin-top: 12px; font-size: 14px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .examples button { border: 1px solid var(--line); background: var(--soft); border-radius: 99px; padding: 3px 12px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
@@ -372,12 +377,12 @@ footer .meter .mb i { background: var(--amber); }
         <div class="field"><label for="when">출발 시각</label><select id="when"></select></div>
         <div class="field"><label>무엇이 중요한가요?</label>
           <div class="seg" id="pref">
-            <button type="button" data-v="base" aria-pressed="true">균형</button>
+            <button type="button" data-v="base" aria-pressed="true">덜 힘들게</button>
             <button type="button" data-v="fast">빠르게</button>
             <button type="button" data-v="xfer">덜 갈아타기</button>
             <button type="button" data-v="seat">덜 붐비기</button>
             <button type="button" data-v="ontime">늦지 않기</button>
-          </div></div>
+          </div><div class="prefdesc" id="prefDesc"></div></div>
         <button class="go" type="submit">길 찾기</button>
       </div>
       <div class="examples">예시 <span id="ex"></span></div>
@@ -492,12 +497,20 @@ async function drawUsage() {
 
 // ---------- 길찾기 ----------
 const PREF = {
-  base:   { name: '균형',       crowd: 1,   wait: 2, walk: 2, xfer: 5,  risk: 1 },
+  base:   { name: '덜 힘들게',       crowd: 1,   wait: 2, walk: 2, xfer: 5,  risk: 1 },
   fast:   { name: '빠르게',     fast: true },
   xfer:   { name: '덜 갈아타기', crowd: 1,   wait: 2, walk: 3, xfer: 12, risk: 1 },
   seat:   { name: '덜 붐비기',   crowd: 2.5, wait: 2, walk: 2, xfer: 5,  risk: 1 },
   ontime: { name: '늦지 않기',   crowd: 1,   wait: 2, walk: 2, xfer: 5,  risk: 3 },
 };
+const PREF_DESC = {
+  base: '기다림·환승 걷기는 2배, 갈아타기는 한 번에 5분, 붐비는 열차는 최대 2.3배로 쳐서 <b>체감상 가장 덜 힘든 길</b>을 골라요.',
+  fast: '기다림·갈아타기·혼잡은 따지지 않고 <b>지금 출발하면 가장 빨리 도착하는 길</b>을 골라요. 지도 앱과 같은 기준이에요.',
+  xfer: '‘덜 힘들게’와 같지만 갈아타기 한 번을 <b>12분</b>으로 쳐서 <b>갈아타기가 적은 길</b>을 골라요.',
+  seat: '‘덜 힘들게’와 같지만 붐비는 열차를 <b>2.5배 더 무겁게</b> 쳐서 <b>덜 붐비는 길</b>을 골라요.',
+  ontime: '‘덜 힘들게’와 같지만 늦을 가능성을 <b>3배</b>로 쳐서 <b>운이 나빠도 덜 늦는 길</b>을 골라요.',
+};
+const showPrefDesc = () => { $('prefDesc').innerHTML = '<span class="pk">기준</span>' + PREF_DESC[S.pref]; };
 const hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 function fillWhen() {
   const now = new Date(), opts = [['now', '지금 출발']];
@@ -520,7 +533,7 @@ $('ex').innerHTML = EXAMPLES.map(([a, b]) => `<button type="button" data-a="${a}
 $('ex').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('from').value = b.dataset.a; $('to').value = b.dataset.b; stBadges('from'); stBadges('to'); runRoute(true); };
 $('swap').onclick = () => { [$('from').value, $('to').value] = [$('to').value, $('from').value]; stBadges('from'); stBadges('to'); if (S.last) runRoute(true); };
 $('pref').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.pref = b.dataset.v;
-  $('pref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (S.last && ROUTE) render(); };
+  $('pref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); showPrefDesc(); if (S.last && ROUTE) render(); };
 $('when').onchange = () => { if (S.last) runRoute(true); };
 $('form').onsubmit = e => { e.preventDefault(); runRoute(true); };
 function findStation(v) {
@@ -980,7 +993,8 @@ function drawNews() {
   $('placeEx').onclick = e => { const b = e.target.closest('button'); if (b) pickPlace(b.dataset.n); };
   $('placeQ').onchange = () => pickPlace($('placeQ').value.trim());
   const qs = new URLSearchParams(location.search);
-  if (PREF[qs.get('pref')]) { S.pref = qs.get('pref'); $('pref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === S.pref)); }
+  showPrefDesc();
+  if (PREF[qs.get('pref')]) { S.pref = qs.get('pref'); $('pref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === S.pref)); showPrefDesc(); }
   if (qs.get('from') && qs.get('to')) { $('from').value = qs.get('from'); $('to').value = qs.get('to'); stBadges('from'); stBadges('to'); }
   document.querySelectorAll('.stripe').forEach(el => el.innerHTML = ['1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009'].map(l => `<i style="background:var(--l${l})"></i>`).join(''));
   await refreshLive();
