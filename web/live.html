@@ -8,7 +8,7 @@
 <style>
 :root {
   --bg: #fff; --soft: #f4f5f7; --line: #e4e6ea; --ink: #111418; --ink-2: #353b45; --ink-3: #5c6370;
-  --navy: #0052a4; --navy-soft: #eaf1fa; --red: #d93025; --amber: #ffb000; --board: #23324a; --board-2: #34455f;
+  --navy: #0052a4; --navy-soft: #eaf1fa; --red: #d93025; --amber: #ffd23f; --board: #23324a; --board-2: #34455f;
   --l1001: #0052a4; --l1002: #00a84d; --l1003: #ef7c1c; --l1004: #00a5de; --l1005: #996cac;
   --l1006: #cd7c2f; --l1007: #747f00; --l1008: #e6186c; --l1009: #bdb092; --l1063: #77c4a3;
   --c-free: #2e9e5b; --c-norm: #d9a400; --c-busy: #ef7c1c; --c-full: #d93025;
@@ -44,7 +44,7 @@ nav a.on { color: var(--navy); background: var(--navy-soft); font-weight: 700; }
 /* 전광판 머리 */
 .led { background: var(--board); border-radius: 14px 14px 0 0; margin: -20px -20px 16px; padding: 16px 20px; color: #e9edf3; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .led .lab { font-size: 12px; color: #b4bcc8; letter-spacing: .08em; }
-.led .num { font-family: "D2Coding", Consolas, "Courier New", monospace; color: var(--amber); font-weight: 800; font-size: 38px; line-height: 1.05; text-shadow: 0 0 10px rgba(255,176,0,.45); letter-spacing: .02em; }
+.led .num { font-family: "D2Coding", Consolas, "Courier New", monospace; color: var(--amber); font-weight: 800; font-size: 38px; line-height: 1.05; text-shadow: 0 0 10px rgba(255,210,63,.4); letter-spacing: .02em; }
 .led .num small { font-size: 18px; margin-left: 2px; }
 .led .sep { width: 1px; align-self: stretch; background: var(--board-2); }
 .led .tagx { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
@@ -159,7 +159,7 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .livebar .lb-m { flex: 1; min-width: 160px; }
 .livebar .lb-m b { font-size: 17px; display: block; }
 .livebar .lb-m small { color: #c9d0da; font-size: 13px; }
-.livebar .lb-r { font-family: Consolas, monospace; color: var(--amber); font-weight: 800; font-size: 26px; text-shadow: 0 0 10px rgba(255,176,0,.4); white-space: nowrap; }
+.livebar .lb-r { font-family: Consolas, monospace; color: var(--amber); font-weight: 800; font-size: 26px; text-shadow: 0 0 10px rgba(255,210,63,.35); white-space: nowrap; }
 .lb-note { font-size: 12.5px; color: var(--ink-3); margin: 0 0 6px 4px; }
 .choice { font-weight: 800; font-size: 17px; letter-spacing: -0.02em; margin: 2px 0 0; }
 /* 추천 이유 */
@@ -309,7 +309,7 @@ footer .meter .mb i { background: var(--amber); }
   <rect x="470" y="50" width="6" height="12" fill="#15181d"/><rect x="676" y="50" width="6" height="12" fill="#15181d"/>
   <!-- 전광판, 피로도 -->
   <rect x="910" y="14" width="160" height="34" rx="7" fill="#16191f"/>
-  <text x="990" y="37" text-anchor="middle" font-size="17" font-weight="800" fill="#ffb000" font-family="Consolas, monospace">체감 40분</text>
+  <text x="990" y="37" text-anchor="middle" font-size="17" font-weight="800" fill="#ffd23f" font-family="Consolas, monospace">체감 40분</text>
   <text x="912" y="72" font-size="12.5" font-weight="700" fill="#505866">피로도</text>
   <rect x="960" y="61" width="104" height="16" rx="4" fill="#fff" stroke="#15181d" stroke-width="2"/>
   <rect x="964" y="65" width="22" height="8" rx="1.5" fill="#00a84d"/><rect x="990" y="65" width="22" height="8" rx="1.5" fill="#ffb000"/><rect x="1016" y="65" width="22" height="8" rx="1.5" fill="#ef7c1c"/>
