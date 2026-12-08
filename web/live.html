@@ -22,10 +22,11 @@ a { color: var(--navy); }
 .hide { display: none !important; }
 
 /* 상단 */
-header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); }
 .bar { display: flex; align-items: center; gap: 18px; height: 60px; }
 .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--navy); }
+.brand .dot { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--navy); position: relative; }
+.brand .dot::after { content: ""; position: absolute; left: -11px; right: -11px; top: 50%; height: 4px; margin-top: -2px; background: var(--navy); z-index: -1; }
 nav { display: flex; gap: 2px; overflow-x: auto; }
 nav a { text-decoration: none; color: var(--ink-2); padding: 8px 12px; border-radius: 8px; font-size: 15px; white-space: nowrap; }
 nav a.on { color: var(--navy); background: var(--navy-soft); font-weight: 700; }
@@ -34,6 +35,37 @@ nav a.on { color: var(--navy); background: var(--navy-soft); font-weight: 700; }
 .refresh button:hover { border-color: var(--navy); color: var(--navy); }
 @media (max-width: 720px) { .bar { flex-wrap: wrap; height: auto; padding: 10px 0; gap: 8px; } .refresh { margin-left: 0; } }
 
+/* 노선 색 띠 */
+.stripe { display: flex; height: 4px; }
+.stripe i { flex: 1; }
+/* 역 입력 배지 */
+.stline { display: flex; gap: 4px; min-height: 22px; margin-top: 2px; }
+/* 전광판 머리 */
+.led { background: var(--board); border-radius: 14px 14px 0 0; margin: -20px -20px 16px; padding: 16px 20px; color: #e9edf3; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.led .lab { font-size: 12px; color: #8b93a1; letter-spacing: .08em; }
+.led .num { font-family: "D2Coding", Consolas, "Courier New", monospace; color: var(--amber); font-weight: 800; font-size: 38px; line-height: 1.05; text-shadow: 0 0 10px rgba(255,176,0,.45); letter-spacing: .02em; }
+.led .num small { font-size: 18px; margin-left: 2px; }
+.led .sep { width: 1px; align-self: stretch; background: var(--board-2); }
+.led .tagx { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.led .tagx span { font-size: 12.5px; border: 1px solid #4a505c; border-radius: 99px; padding: 2px 10px; color: #cfd5df; }
+.led .tagx span.hot { border-color: #ff6b62; color: #ff8a82; }
+.best { border: 0; box-shadow: 0 0 0 2px var(--board); }
+/* 노선도 띠 */
+.rmap { overflow-x: auto; padding: 6px 2px 4px; margin: 4px 0 2px; }
+.rmap svg { display: block; min-width: 520px; width: 100%; height: 92px; }
+.rmap text { font-family: inherit; }
+/* 승강장 방면 표지판 */
+.signs { display: grid; gap: 8px; margin: 14px 0 0; }
+.sign { display: flex; align-items: stretch; border-radius: 10px; overflow: hidden; background: #2b3038; color: #fff; }
+.sign .ln { width: 8px; padding: 0; border: 0; display: block; }
+.sign .bd { display: flex; align-items: center; gap: 12px; padding: 10px 14px; flex-wrap: wrap; flex: 1; }
+.sign .at { font-size: 13px; color: #aeb5c1; }
+.sign .at b { color: #fff; font-size: 15px; }
+.sign .dirw { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.sign .dirw .arr { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #2b3038; font-size: 15px; margin-right: 8px; vertical-align: 2px; }
+.sign .sub { font-size: 13.5px; color: #cfd5df; }
+.sign .sub .xp { color: #ff8a82; font-weight: 800; }
+.sign .cnt { margin-left: auto; font-size: 13px; color: #aeb5c1; white-space: nowrap; }
 /* 경고 */
 #alert { background: rgba(217, 48, 37, 0.08); border-top: 1px solid rgba(217, 48, 37, 0.15); color: #9b1c14; }
 #alert .wrap { display: flex; gap: 10px; align-items: flex-start; padding: 10px 20px; font-size: 14.5px; }
@@ -55,7 +87,7 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .field label { font-size: 13px; color: var(--ink-3); }
 .field input, .field select { border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 16px; background: #fff; width: 100%; }
 .field input:focus, .field select:focus { outline: 2px solid var(--navy-soft); border-color: var(--navy); }
-.swap { border: 1px solid var(--line); background: #fff; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; margin-top: 22px; }
+.swap { border: 1px solid var(--line); background: #fff; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; margin-top: -2px; }
 .row2 { display: grid; grid-template-columns: 180px 1fr auto; gap: 12px; margin-top: 12px; align-items: end; }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .seg button { flex: 1; border: 0; background: #fff; padding: 11px 8px; cursor: pointer; font-size: 14.5px; border-left: 1px solid var(--line); white-space: nowrap; }
@@ -181,6 +213,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 13p
     </nav>
     <div class="refresh"><span id="cd">—</span><button id="btnRefresh" title="실시간 정보 다시 불러오기">새로고침</button></div>
   </div>
+  <div class="stripe"></div>
   <div id="alert" class="hide"><div class="wrap"><span>⚠️</span><div id="alertText"></div><button class="x" id="alertX" aria-label="닫기">×</button></div></div>
 </header>
 
@@ -191,9 +224,9 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 13p
     <p class="lead">공식 시간표와 실시간 정보로 기다림·갈아타기·혼잡까지 따져서 덜 힘든 길을 골라 드려요. (서울 지하철 1~9호선)</p>
     <form class="card" id="form" autocomplete="off">
       <div class="search">
-        <div class="field"><label for="from">출발역</label><input id="from" list="stList" placeholder="예: 동암" required></div>
+        <div class="field"><label for="from">출발역</label><input id="from" list="stList" placeholder="예: 동암" required><div class="stline" id="fromL"></div></div>
         <button type="button" class="swap" id="swap" title="출발·도착 바꾸기">⇄</button>
-        <div class="field"><label for="to">도착역</label><input id="to" list="stList" placeholder="예: 신촌" required></div>
+        <div class="field"><label for="to">도착역</label><input id="to" list="stList" placeholder="예: 신촌" required><div class="stline" id="toL"></div></div>
       </div>
       <datalist id="stList"></datalist>
       <div class="row2">
@@ -334,12 +367,17 @@ function whenDate() {
 }
 const EXAMPLES = [['동암', '신촌'], ['사당', '시청'], ['김포공항', '여의도'], ['종합운동장', '고속터미널'], ['노원', '강남']];
 $('ex').innerHTML = EXAMPLES.map(([a, b]) => `<button type="button" data-a="${a}" data-b="${b}">${a} → ${b}</button>`).join(' ');
-$('ex').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('from').value = b.dataset.a; $('to').value = b.dataset.b; runRoute(true); };
-$('swap').onclick = () => { [$('from').value, $('to').value] = [$('to').value, $('from').value]; if (S.last) runRoute(true); };
+$('ex').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('from').value = b.dataset.a; $('to').value = b.dataset.b; stBadges('from'); stBadges('to'); runRoute(true); };
+$('swap').onclick = () => { [$('from').value, $('to').value] = [$('to').value, $('from').value]; stBadges('from'); stBadges('to'); if (S.last) runRoute(true); };
 $('pref').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.pref = b.dataset.v;
   $('pref').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (S.last && ROUTE) render(); };
 $('when').onchange = () => { if (S.last) runRoute(true); };
 $('form').onsubmit = e => { e.preventDefault(); runRoute(true); };
+function stBadges(id) {
+  const v = $(id).value.trim().replace(/역$/, ''), s = STATIONS.find(x => x.name === v || x.name === v + '역');
+  $(id + 'L').innerHTML = s ? s.lines.map(l => badge(l)).join('') : '';
+}
+['from', 'to'].forEach(id => $(id).addEventListener('input', () => stBadges(id)));
 
 let ROUTE = null, CTX = null;
 const arrName = n => n === '서울역' ? '서울' : n;
@@ -421,14 +459,45 @@ function dirText(l, live) {
   return `${esc(l.next)} 방면${dest ? ` · ${esc(dest)}행` : ''}${l.exp ? ' 급행' : ''}`;
 }
 function dirsHtml(r, firstLive) {
-  return `<div class="dirs">${r.legs.map((l, i) => `<div class="dirbox">${badge(l.l, null, l.exp)}<span class="st">${esc(l.o)}에서</span>
-    <span class="go-dir">➜ ${dirText(l, i === 0 ? firstLive : null)}</span><small>${l.exp ? '급행만 타세요 · ' : ''}${esc(l.d)}까지 ${l.n}개 역</small></div>`).join('')}</div>`;
+  return `<div class="signs">${r.legs.map((l, i) => {
+    const lv = i === 0 ? firstLive : null, dest = lv?.dest || (!l.approx ? l.dest : null);
+    return `<div class="sign"><i class="ln" style="background:${lineCol(l.l)}"></i><div class="bd">
+      ${badge(l.l, null, l.exp)}<span class="at"><b>${esc(l.o)}</b>에서</span>
+      <span class="dirw"><span class="arr">➜</span>${esc(l.next)} 방면</span>
+      <span class="sub">${dest ? `${esc(dest)}행` : ''}${l.exp ? ` <span class="xp">급행만</span>` : ''}</span>
+      <span class="cnt">${esc(l.d)}까지 ${l.n}개 역</span></div></div>`; }).join('')}</div>`;
+}
+// 열차 안 노선도처럼: 구간마다 노선 색 굵은 선, 역 점, 환승역 겹원
+function routeMap(r) {
+  const W = 760, H = 92, pad = 46, y = 34, n = sum(r.legs.map(l => l.n)) || 1;
+  const segW = r.legs.map(l => Math.max(90, (W - 2 * pad) * l.n / n));
+  const k = (W - 2 * pad) / sum(segW);
+  let x = pad, svg = '';
+  const pts = [];
+  r.legs.forEach((l, i) => {
+    const w = segW[i] * k, col = lineCol(l.l).startsWith('var') ? getComputedStyle(document.documentElement).getPropertyValue(lineCol(l.l).slice(4, -1)).trim() : lineCol(l.l);
+    svg += `<line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`;
+    const stops = Math.min(l.n - 1, 14);
+    for (let j = 1; j <= stops; j++) svg += `<circle cx="${x + w * j / (stops + 1)}" cy="${y}" r="3" fill="#fff"/>`;
+    svg += `<text x="${x + w / 2}" y="${y - 14}" text-anchor="middle" font-size="12" fill="#505866">${LNAME(l.l)}${l.exp ? ' 급행' : ''} · ${l.n}개 역 · ${r0(l.ride)}분</text>`;
+    pts.push({ x, name: l.o, col, t: l.dep, kind: i ? 'x' : 'o' });
+    x += w;
+    if (i === r.legs.length - 1) pts.push({ x, name: l.d, col, t: l.arr, kind: 'd' });
+  });
+  pts.forEach(p => {
+    svg += p.kind === 'x'
+      ? `<circle cx="${p.x}" cy="${y}" r="11" fill="#fff" stroke="#15181d" stroke-width="3"/><circle cx="${p.x}" cy="${y}" r="5" fill="#15181d"/>`
+      : `<circle cx="${p.x}" cy="${y}" r="10" fill="#fff" stroke="${p.col}" stroke-width="5"/>`;
+    svg += `<text x="${p.x}" y="${y + 30}" text-anchor="middle" font-size="14" font-weight="800" fill="#15181d">${esc(p.name)}</text>`;
+    svg += `<text x="${p.x}" y="${y + 47}" text-anchor="middle" font-size="12" fill="#8a919e">${p.kind === 'x' ? '환승 ' : ''}${p.t}</text>`;
+  });
+  return `<div class="rmap"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${svg}</svg></div>`;
 }
 function timeline(r, firstLive) {
   const out = [];
   r.legs.forEach((l, i) => {
     if (i) out.push(`<li style="--c:var(--ink-3)"><span class="t"></span>환승 통로 걷기 약 ${r0(r.walk[i - 1])}분</li>`);
-    out.push(`<li style="--c:${lineCol(l.l)}"><span class="t">${l.dep}</span><b>${esc(l.o)}</b>에서 ${LNAME(l.l)} 타기 <span class="dir">${dirText(l, i === 0 ? firstLive : null)}</span><br><small>${l.n}개 역 · 약 ${r0(l.ride)}분${l.exp ? ' · 급행만 타요' : l.train_x ? ' · 이 시각엔 급행이 먼저 와요' : ''}</small></li>`);
+    out.push(`<li style="--c:${lineCol(l.l)}"><span class="t">${l.dep}</span><b>${esc(l.o)}</b>에서 ${LNAME(l.l)}${l.exp ? ' 급행' : ''} 타기 <small>(${esc(l.next)} 방면)</small><br><small>${l.n}개 역 · 약 ${r0(l.ride)}분${l.exp ? ' · 급행만 타요' : l.train_x ? ' · 이 시각엔 급행이 먼저 와요' : ''}</small></li>`);
     if (i === r.legs.length - 1) out.push(`<li style="--c:${lineCol(l.l)}"><span class="t">${l.arr}</span><b>${esc(l.d)}</b> 도착</li>`);
   });
   return `<ul class="timeline">${out.join('')}</ul>`;
@@ -504,10 +573,14 @@ function render() {
     .concat(reasons(best, ref, weather))
     .concat(ref && Math.abs(ref.p.total - best.p.total) < 1.5 ? ['<span class="muted">다음 길과 차이가 크지 않아요. 둘 중 편한 쪽으로 가도 괜찮아요.</span>'] : []);
   const bestHtml = `<div class="card best">
-    <div class="tagline"><span class="pill blue">추천</span>${sameApp ? '<span class="pill">지도 앱이 고르는 길과 같아요</span>' : '<span class="pill red">지도 앱이 고르는 길과 달라요</span>'}</div>
-    <div class="path">${pathHtml(b)}</div>
-    <div class="big"><b>${r0(b.now_total)}분</b><span>${whenTxt.slice(-5)}에 역 도착 → <b style="color:var(--ink)">${b.now_dep}</b> 열차 → <b style="color:var(--ink)">${b.now_arr}</b> 도착 · 갈아타기 ${b.xfer}번</span></div>
-    <div class="muted" style="font-size:14.5px">출발이 조금 늦어지면 보통 ${r0(b.p50)}분, 열차를 아슬아슬하게 놓치면 ${r0(b.p90)}분까지 걸려요. <small>(앞으로 30분 동안 1분마다 출발해 본 결과)</small></div>
+    <div class="led">
+      <div><div class="lab">추천 · 도착</div><div class="num">${b.now_arr}</div></div><div class="sep"></div>
+      <div><div class="lab">걸리는 시간</div><div class="num">${r0(b.now_total)}<small>분</small></div></div><div class="sep"></div>
+      <div><div class="lab">출발 열차</div><div class="num">${b.now_dep}</div></div>
+      <div class="tagx"><span>갈아타기 ${b.xfer}번</span>${sameApp ? '<span>지도 앱과 같은 길</span>' : '<span class="hot">지도 앱과 다른 길</span>'}</div>
+    </div>
+    ${routeMap(b)}
+    <div class="muted" style="font-size:14.5px">${whenTxt.slice(-5)}에 역에 도착하면 이렇게 가요. 출발이 조금 늦어지면 보통 ${r0(b.p50)}분, 열차를 아슬아슬하게 놓치면 ${r0(b.p90)}분까지 걸려요. <small>(앞으로 30분 동안 1분마다 출발해 본 결과)</small></div>
     ${dirsHtml(b, lv)}
     ${timeline(b, lv)}
     ${liveNote(lv)}
@@ -663,7 +736,8 @@ function drawNews() {
   $('placeEx').onclick = e => { const b = e.target.closest('button'); if (b) pickPlace(b.dataset.n); };
   $('placeQ').onchange = () => pickPlace($('placeQ').value.trim());
   const qs = new URLSearchParams(location.search);
-  if (qs.get('from') && qs.get('to')) { $('from').value = qs.get('from'); $('to').value = qs.get('to'); }
+  if (qs.get('from') && qs.get('to')) { $('from').value = qs.get('from'); $('to').value = qs.get('to'); stBadges('from'); stBadges('to'); }
+  document.querySelector('.stripe').innerHTML = ['1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009'].map(l => `<i style="background:var(--l${l})"></i>`).join('');
   await refreshLive();
   if ($('from').value && $('to').value && !S.last) runRoute(true);
   show();
