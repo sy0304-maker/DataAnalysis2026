@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>체감 길찾기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
-  --bg: #fff; --soft: #f4f5f7; --line: #e4e6ea; --ink: #15181d; --ink-2: #505866; --ink-3: #8a919e;
+  --bg: #fff; --soft: #f4f5f7; --line: #e4e6ea; --ink: #111418; --ink-2: #353b45; --ink-3: #5c6370;
   --navy: #0052a4; --navy-soft: #eaf1fa; --red: #d93025; --amber: #ffb000; --board: #16191f; --board-2: #262a32;
   --l1001: #0052a4; --l1002: #00a84d; --l1003: #ef7c1c; --l1004: #00a5de; --l1005: #996cac;
   --l1006: #cd7c2f; --l1007: #747f00; --l1008: #e6186c; --l1009: #bdb092; --l1063: #77c4a3;
@@ -14,7 +15,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 16px;
-  font-family: Pretendard, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; }
+  font-family: "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
 button, select, input { font: inherit; color: inherit; }
 a { color: var(--navy); }
@@ -42,7 +43,7 @@ nav a.on { color: var(--navy); background: var(--navy-soft); font-weight: 700; }
 .stline { display: flex; gap: 4px; min-height: 22px; margin-top: 2px; }
 /* 전광판 머리 */
 .led { background: var(--board); border-radius: 14px 14px 0 0; margin: -20px -20px 16px; padding: 16px 20px; color: #e9edf3; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-.led .lab { font-size: 12px; color: #8b93a1; letter-spacing: .08em; }
+.led .lab { font-size: 12px; color: #b4bcc8; letter-spacing: .08em; }
 .led .num { font-family: "D2Coding", Consolas, "Courier New", monospace; color: var(--amber); font-weight: 800; font-size: 38px; line-height: 1.05; text-shadow: 0 0 10px rgba(255,176,0,.45); letter-spacing: .02em; }
 .led .num small { font-size: 18px; margin-left: 2px; }
 .led .sep { width: 1px; align-self: stretch; background: var(--board-2); }
@@ -59,13 +60,13 @@ nav a.on { color: var(--navy); background: var(--navy-soft); font-weight: 700; }
 .sign { display: flex; align-items: stretch; border-radius: 10px; overflow: hidden; background: #2b3038; color: #fff; }
 .sign .ln { width: 8px; padding: 0; border: 0; display: block; }
 .sign .bd { display: flex; align-items: center; gap: 12px; padding: 10px 14px; flex-wrap: wrap; flex: 1; }
-.sign .at { font-size: 13px; color: #aeb5c1; }
+.sign .at { font-size: 13px; color: #c9d0da; }
 .sign .at b { color: #fff; font-size: 15px; }
 .sign .dirw { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .sign .dirw .arr { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #2b3038; font-size: 15px; margin-right: 8px; vertical-align: 2px; }
 .sign .sub { font-size: 13.5px; color: #cfd5df; }
 .sign .sub .xp { color: #ff8a82; font-weight: 800; }
-.sign .cnt { margin-left: auto; font-size: 13px; color: #aeb5c1; white-space: nowrap; }
+.sign .cnt { margin-left: auto; font-size: 13px; color: #c9d0da; white-space: nowrap; }
 /* 경고 */
 #alert { background: rgba(217, 48, 37, 0.08); border-top: 1px solid rgba(217, 48, 37, 0.15); color: #9b1c14; }
 #alert .wrap { display: flex; gap: 10px; align-items: flex-start; padding: 10px 20px; font-size: 14.5px; }
@@ -150,6 +151,39 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .note { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink-2); margin-top: 14px; }
 .note b { color: var(--ink); }
 
+/* 실시간 바 */
+.livebar { display: flex; align-items: center; gap: 14px; background: var(--board); color: #fff; border-radius: 12px; padding: 12px 16px; margin: 12px 0 4px; flex-wrap: wrap; }
+.livebar .lb-l { font-size: 13.5px; color: #cfd5df; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.dotlive { width: 9px; height: 9px; border-radius: 50%; background: #2ee66b; box-shadow: 0 0 0 4px rgba(46,230,107,.2); animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.livebar .lb-m { flex: 1; min-width: 160px; }
+.livebar .lb-m b { font-size: 17px; display: block; }
+.livebar .lb-m small { color: #c9d0da; font-size: 13px; }
+.livebar .lb-r { font-family: Consolas, monospace; color: var(--amber); font-weight: 800; font-size: 26px; text-shadow: 0 0 10px rgba(255,176,0,.4); white-space: nowrap; }
+.lb-note { font-size: 12.5px; color: var(--ink-3); margin: 0 0 6px 4px; }
+.choice { font-weight: 800; font-size: 17px; letter-spacing: -0.02em; margin: 2px 0 0; }
+/* 추천 이유 */
+.why2 { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; }
+.why2 h3 { font-size: 17px; margin: 0 0 10px; }
+.lead2 { background: var(--navy-soft); border-left: 4px solid var(--navy); border-radius: 8px; padding: 12px 14px; font-size: 15px; line-height: 1.6; }
+.lead2 small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
+.why2 ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.why2 li { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.why2 li > div { flex: 1; }
+.why2 li b { display: block; font-size: 15px; }
+.why2 li small { display: block; color: var(--ink-2); font-size: 13.5px; }
+.why2 .ic { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff; }
+.why2 .pro .ic { background: var(--c-free); }
+.why2 .con { background: #fffaf0; border-color: #f3dfb0; }
+.why2 .con .ic { background: #e0a100; }
+.why2 .info .ic { background: #8a919e; font-family: Georgia, serif; }
+.why2 .sp { flex: none; font-size: 11.5px; color: var(--ink-3); background: var(--soft); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+.close2 { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 600px) { .why2 .sp { display: none; } }
+.altname { font-weight: 800; font-size: 16px; }
+.alt .more { display: inline-block; color: var(--navy); font-size: 13px; font-weight: 700; margin-left: 6px; border: 1.5px solid var(--navy); border-radius: 8px; padding: 1px 10px; }
+.alt[open] .more { background: var(--navy); color: #fff; }
+.alt summary:hover .more { background: var(--navy-soft); }
 /* 다른 경로 */
 .alt { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 10px; }
 .alt summary { cursor: pointer; list-style: none; }
@@ -161,18 +195,22 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 /* 전광판 */
 .board { background: var(--board); color: #e9edf3; border-radius: 14px; padding: 14px 16px; font-variant-numeric: tabular-nums; }
 .board .bh { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; }
-.board .bh small { color: #8b93a1; margin-left: auto; font-weight: 400; font-size: 12px; }
+.board .bh small { color: #b4bcc8; margin-left: auto; font-weight: 400; font-size: 12px; }
 .board .r { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--board-2); }
 .board .r.mine { background: rgba(255,176,0,.08); margin: 0 -16px; padding: 8px 16px; }
 .board .to { font-size: 14.5px; }
-.board .to small { color: #8b93a1; display: block; font-size: 12.5px; }
+.board .to small { color: #b4bcc8; display: block; font-size: 12.5px; }
 .board .eta { color: var(--amber); font-weight: 800; font-size: 17px; text-align: right; }
-.board .eta small { display: block; color: #8b93a1; font-weight: 400; font-size: 11.5px; }
+.board .eta small { display: block; color: #b4bcc8; font-weight: 400; font-size: 11.5px; }
 .board .xp { color: #ff6b62; font-size: 11px; font-weight: 800; border: 1px solid #ff6b62; border-radius: 4px; padding: 0 4px; margin-left: 6px; }
 .board .me { color: var(--amber); font-size: 11px; font-weight: 800; border: 1px solid var(--amber); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
-.board .foot { color: #8b93a1; font-size: 12px; margin-top: 6px; }
+.board .foot { color: #b4bcc8; font-size: 12px; margin-top: 6px; }
 details.how { margin-top: 24px; font-size: 14px; color: var(--ink-2); }
-details.how summary { cursor: pointer; color: var(--ink-3); }
+details.how summary, .btnlike { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--navy); color: var(--navy); background: #fff; border-radius: 10px; padding: 8px 16px; font-weight: 700; font-size: 15px; list-style: none; }
+details.how summary::-webkit-details-marker { display: none; }
+details.how summary::after { content: "▾"; }
+details.how[open] summary::after { content: "▴"; }
+details.how summary:hover, .btnlike:hover { background: var(--navy-soft); }
 details.how table { border-collapse: collapse; width: 100%; margin-top: 8px; }
 details.how td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vertical-align: top; }
 
@@ -224,15 +262,15 @@ details.other .card { border-top: 0; border-radius: 0 0 16px 16px; }
 .err { color: var(--red); }
 .stale { color: #a06a00; font-size: 13px; margin-bottom: 8px; }
 .loading { color: var(--ink-3); padding: 20px 0; }
-footer { padding: 32px 0 48px; font-size: 14px; color: #aeb5c1; background: var(--board); margin-top: 40px; }
+footer { padding: 32px 0 48px; font-size: 14px; color: #c9d0da; background: var(--board); margin-top: 40px; }
 footer .stripe { margin: -32px 0 28px; }
 .fgrid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; }
 @media (max-width: 720px) { .fgrid { grid-template-columns: 1fr; } }
-footer h4 { font-size: 13px; color: #8b93a1; margin: 0 0 10px; letter-spacing: .02em; }
+footer h4 { font-size: 13px; color: #b4bcc8; margin: 0 0 10px; letter-spacing: .02em; }
 footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 footer li { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
 footer li b { color: #fff; }
-footer .muted { color: #8b93a1 !important; }
+footer .muted { color: #b4bcc8 !important; }
 footer .meter .mt b { color: var(--amber); }
 footer .meter .mb { background: var(--board-2); }
 footer .meter .mb i { background: var(--amber); }
@@ -258,7 +296,7 @@ footer .meter .mb i { background: var(--amber); }
   <circle cx="1000" cy="112" r="8" fill="#fff" stroke="#ef7c1c" stroke-width="4"/>
   <!-- 승강장: 방면 표지판, 시계, 기다리는 사람 -->
   <rect x="40" y="18" width="150" height="30" rx="5" fill="#2b3038"/><rect x="40" y="18" width="7" height="30" fill="#00a84d"/>
-  <text x="122" y="39" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">➜ 강남 방면</text>
+  <text x="122" y="39" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">➜ 서울 방면</text>
   <line x1="115" y1="48" x2="115" y2="60" stroke="#15181d" stroke-width="3"/>
   <circle cx="215" cy="40" r="16" fill="#fff" stroke="#15181d" stroke-width="3"/><line x1="215" y1="40" x2="215" y2="30" stroke="#15181d" stroke-width="3" stroke-linecap="round"/><line x1="215" y1="40" x2="223" y2="44" stroke="#ef7c1c" stroke-width="3" stroke-linecap="round"/>
   <circle cx="80" cy="70" r="5.5" fill="#15181d"/><rect x="74" y="78" width="12" height="24" rx="5" fill="#15181d"/><circle cx="150" cy="70" r="5.5" fill="#15181d"/><rect x="144" y="78" width="12" height="24" rx="5" fill="#15181d"/>
@@ -583,27 +621,48 @@ function timeline(r, firstLive) {
   });
   return `<ul class="timeline">${out.join('')}</ul>`;
 }
+// 추천 이유: {k: pro|con|info, t: 한 줄 제목, d: 설명, s: 출처}
 function reasons(best, ref, weather) {
   const out = [], a = best.r, b = ref?.r;
   if (b) {
-    if (b.ride - a.ride >= 1) out.push(`열차 안에 있는 시간이 ${r0(b.ride - a.ride)}분 짧아요 (${r0(a.ride)}분, 다른 길은 ${r0(b.ride)}분).${src('공식 시간표')}`);
-    if (b.wait - a.wait >= 1) out.push(`기다리는 시간이 평균 ${r0(b.wait - a.wait)}분 짧아요. 이 시간대에 열차가 더 자주 와요.${src('공식 시간표')}`);
-    if (a.xfer < b.xfer) out.push(`갈아타기가 ${b.xfer - a.xfer}번 적어요.${src('공식 시간표')}`);
-    else if (a.xfer === b.xfer && a.xfer > 0 && sum(b.walk) - sum(a.walk) >= 1) out.push(`환승할 때 걷는 시간이 ${r0(sum(b.walk) - sum(a.walk))}분 짧아요.${src('서울교통공사 환승 거리')}`);
+    if (b.ride - a.ride >= 1) out.push({ k: 'pro', t: `열차 타는 시간이 ${r0(b.ride - a.ride)}분 짧아요`, d: `이 길 ${r0(a.ride)}분 · 비교한 길 ${r0(b.ride)}분`, s: '공식 시간표' });
+    if (b.wait - a.wait >= 1) out.push({ k: 'pro', t: `기다리는 시간이 평균 ${r0(b.wait - a.wait)}분 짧아요`, d: '이 시간대에 이 길의 열차가 더 자주 와요', s: '공식 시간표' });
+    if (a.xfer < b.xfer) out.push({ k: 'pro', t: `갈아타기가 ${b.xfer - a.xfer}번 적어요`, d: `이 길 ${a.xfer}번 · 비교한 길 ${b.xfer}번`, s: '공식 시간표' });
+    else if (a.xfer === b.xfer && a.xfer > 0 && sum(b.walk) - sum(a.walk) >= 1) out.push({ k: 'pro', t: `환승 통로가 ${r0(sum(b.walk) - sum(a.walk))}분 짧아요`, d: `걷는 시간 이 길 ${r0(sum(a.walk))}분 · 비교한 길 ${r0(sum(b.walk))}분`, s: '서울교통공사 환승 거리' });
     const ca = a.legs.map(l => l.crowd).filter(x => x != null), cb = b.legs.map(l => l.crowd).filter(x => x != null);
-    if (ca.length && cb.length && Math.max(...cb) - Math.max(...ca) >= 15) out.push(`덜 붐벼요. 이 시간 가장 붐비는 구간이 정원의 ${Math.max(...ca)}%로, 다른 길(${Math.max(...cb)}%)보다 여유 있어요.${src('서울교통공사 혼잡도 통계')}`);
-    if ((b.p90 - b.p50) - (a.p90 - a.p50) >= 1.5) out.push(`열차를 아슬아슬하게 놓치는 날에도 덜 늦어요. 늦어도 ${r0(a.p90)}분 안쪽이에요 (다른 길은 ${r0(b.p90)}분).${src('공식 시간표로 30번 계산')}`);
-    const minus = [];
-    if (a.ride - b.ride >= 1) minus.push(`열차는 ${r0(a.ride - b.ride)}분 더 타요`);
-    if (a.wait - b.wait >= 1) minus.push(`${r0(a.wait - b.wait)}분 더 기다려요`);
-    if (a.xfer > b.xfer) minus.push(`${a.xfer - b.xfer}번 더 갈아타요`);
-    if (minus.length) out.push(`<span class="muted">대신 ${minus.join(', ')}.</span>`);
+    if (ca.length && cb.length && Math.max(...cb) - Math.max(...ca) >= 15) out.push({ k: 'pro', t: '덜 붐벼요', d: `가장 붐비는 구간이 정원의 ${Math.max(...ca)}% · 비교한 길은 ${Math.max(...cb)}%`, s: '서울교통공사 혼잡도 통계' });
+    if ((b.p90 - b.p50) - (a.p90 - a.p50) >= 1.5) out.push({ k: 'pro', t: '열차를 놓쳐도 덜 늦어요', d: `운이 나쁜 날도 ${r0(a.p90)}분 안에 도착 · 비교한 길은 ${r0(b.p90)}분까지`, s: '시간표로 30번 계산' });
+    if (a.ride - b.ride >= 1) out.push({ k: 'con', t: `대신 열차를 ${r0(a.ride - b.ride)}분 더 타요`, d: '' });
+    if (a.wait - b.wait >= 1) out.push({ k: 'con', t: `대신 ${r0(a.wait - b.wait)}분 더 기다려요`, d: a.legs.some(l => l.exp) ? '급행이 올 때까지 기다리기 때문이에요' : '' });
+    if (a.xfer > b.xfer) out.push({ k: 'con', t: `대신 ${a.xfer - b.xfer}번 더 갈아타요`, d: '' });
   }
-  a.legs.filter(l => l.crowd != null && l.crowd >= 70).forEach(l => out.push(`${LNAME(l.l)} ${esc(l.o)}→${esc(l.d)} 구간은 이 시간에 칸이 평균 정원의 ${l.crowd}%로, ${crowdWord(l.crowd)}예요.${src('서울교통공사 혼잡도 통계')}`));
-  if (best.p.cut > 0.3) out.push(`지금 ${a.legs.filter(l => cutFactor(l.l)).map(l => `${LNAME(l.l)} 운행 열차가 시간표의 ${r0(cutFactor(l.l) * 100)}%`).join(', ')}라서 기다림을 늘려 계산했어요.${src('실시간 열차 위치')}`);
-  if (weather?.rainy) out.push(`비·눈 소식이 있어 환승 때 걷는 부담을 더 크게 봤어요.${src('서울시 도시데이터 날씨')}`);
-  if (S.pref !== 'base') out.push(`‘${PREF[S.pref].name}’을 중요하게 보도록 ${({ xfer: '갈아타기', seat: '붐빔', ontime: '늦을 가능성' })[S.pref]}에 더 큰 무게를 뒀어요.`);
+  a.legs.filter(l => l.crowd != null && l.crowd >= 70).forEach(l => out.push({ k: 'info', t: `${LNAME(l.l)} ${l.o}→${l.d} 구간은 붐벼요`, d: `이 시간 평균 정원의 ${l.crowd}% · ${crowdWord(l.crowd)}`, s: '서울교통공사 혼잡도 통계' }));
+  if (best.p.cut > 0.3) out.push({ k: 'info', t: '지금 열차가 평소보다 적어요', d: a.legs.filter(l => cutFactor(l.l)).map(l => `${LNAME(l.l)} 시간표의 ${r0(cutFactor(l.l) * 100)}%`).join(', ') + ' · 기다림을 늘려 계산했어요', s: '실시간 열차 위치' });
+  if (weather?.rainy) out.push({ k: 'info', t: '비·눈 소식이 있어요', d: '환승 때 걷는 부담을 더 크게 봤어요', s: '서울시 도시데이터 날씨' });
+  if (S.pref !== 'base') out.push({ k: 'info', t: `‘${PREF[S.pref].name}’ 기준으로 골랐어요`, d: `${({ xfer: '갈아타기', seat: '붐빔', ontime: '늦을 가능성' })[S.pref]}을 더 무겁게 봤어요` });
   return out;
+}
+const ICON = { pro: '✓', con: '!', info: 'i' };
+function whyHtml(lead, items, close) {
+  return `<div class="why2"><h3>이 길을 추천하는 이유</h3><div class="lead2">${lead}</div>
+    <ul>${items.map(x => `<li class="${x.k}"><span class="ic">${ICON[x.k]}</span><div><b>${esc(x.t)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</div>${x.s ? `<span class="sp">${esc(x.s)}</span>` : ''}</li>`).join('')}</ul>
+    ${close ? `<div class="close2">${close}</div>` : ''}</div>`;
+}
+// 경로를 어떻게 타는지 한 줄로: "1호선 급행 → 신도림 → 2호선"
+function choiceText(r) {
+  return r.legs.map((l, i) => `${i ? `${l.o} 환승 → ` : ''}${LNAME(l.l)}${l.exp ? ' 급행' : ''}`).join(' → ');
+}
+// 다른 길이 추천과 무엇이 다른지
+function altLabel(r, b) {
+  const key = x => x.legs.map(l => `${l.l}:${l.o}>${l.d}`).join('|');
+  if (key(r) === key(b)) {
+    const re = r.legs.some(l => l.exp), be = b.legs.some(l => l.exp);
+    if (re !== be) return re ? '같은 길 · 급행만 기다렸다 타기' : '같은 길 · 급행 기다리지 않고 먼저 오는 열차 타기';
+    return '같은 길 · 다른 열차';
+  }
+  const bl = new Set(b.legs.map(l => l.l)), nl = [...new Set(r.legs.map(l => l.l))].filter(l => !bl.has(l));
+  const xs = r.legs.slice(1).map(l => l.o);
+  return `${nl.length ? `${nl.map(LNAME).join('·')} 이용` : '다른 환승역'}${xs.length ? ` · ${xs.join('·')}에서 갈아타기` : ' · 갈아타지 않음'}`;
 }
 function liveFirst(r) {
   if (!CTX.now) return null;
@@ -617,15 +676,10 @@ function liveFirst(r) {
 function liveNote(lv) {
   if (!lv) return '';
   const { x, e } = lv;
-  return `<div class="note">🚉 <b>지금 ${esc(CTX.from)}역:</b> ${esc(x.end)}행${x.kind === '급행' ? ' 급행' : ''} 열차가 ${esc(x.msg)} — ${e.med < 0.6 ? '곧 들어와요' : `약 ${r0(e.med)}분 뒤 도착할 것 같아요`}.${src('실시간 도착 정보')}${e.cal ? `<br><small class="muted">‘${esc(e.cal)}’ 안내는 시범 조사 때 실제로 평균 ${f1(e.med)}분 뒤에 왔어요.</small>` : ''}</div>`;
-}
-function evidence(r) {
-  if (!B?.delay) return '';
-  const ls = [...new Set(r.legs.map(l => l.l))].filter(l => B.delay[l]);
-  if (!ls.length) return '';
-  return `<div class="note"><b>참고 · 시범 조사로 본 실제 운행</b><br>${ls.map(l => { const x = B.delay[l];
-    return `${LNAME(l)}은 시간표보다 보통 <b>${f1(x.med)}분</b> 늦게 왔고, 10번 중 1번은 ${r0(x.p90)}분 넘게 늦었어요 (${x.n.toLocaleString()}번 비교).`; }).join('<br>')}
-    <br><small class="muted">2026년 11월 16~24일 평일 약 7일 동안 직접 모은 기록이에요. 기간이 짧아 경로를 고르는 계산에는 넣지 않고 참고로만 보여 드려요.</small></div>`;
+  return `<div class="livebar"><div class="lb-l"><span class="dotlive"></span>지금 ${esc(CTX.from)}역</div>
+    <div class="lb-m"><b>${esc(x.end)}행${x.kind === '급행' ? ' 급행' : ''}</b><small>${esc(x.msg)}</small></div>
+    <div class="lb-r">${e.med < 0.6 ? '곧 도착' : `약 ${r0(e.med)}분 뒤`}</div></div>
+    ${e.cal ? `<div class="lb-note">‘${esc(e.cal)}’ 안내 뒤에는 실제로 평균 ${f1(e.med)}분 뒤에 왔어요 (시범 조사)</div>` : ''}`;
 }
 function render() {
   const res = ROUTE;
@@ -649,25 +703,25 @@ function render() {
   </div>`;
 
   const b = best.r, sameApp = app === best, lv = liveFirst(b);
-  const why = (sameApp ? ['지도 앱이 고르는 가장 빠른 길이 기다림·갈아타기·혼잡까지 따져도 가장 덜 힘들어요.']
-    : [`지도 앱은 ‘${esc(app.r.name)}’(지금 출발하면 ${r0(app.r.now_total)}분)을 고르지만, 기다림·갈아타기·혼잡까지 따지면 이 길이 덜 힘들어요.`])
-    .concat(reasons(best, ref, weather))
-    .concat(ref && Math.abs(ref.p.total - best.p.total) < 1.5 ? ['<span class="muted">다음 길과 차이가 크지 않아요. 둘 중 편한 쪽으로 가도 괜찮아요.</span>'] : []);
+  const lead = sameApp
+    ? (ref ? `가장 빠른 길이 기다림·갈아타기·혼잡까지 따져도 가장 덜 힘들어요. 지도 앱(가장 빠른 길 기준)이 추천하는 길과 같아요.` : '이 구간은 이 길 하나뿐이에요.')
+    : `지도 앱은 가장 빠른 <b>${esc(choiceText(app.r))}</b>(지금 출발하면 ${r0(app.r.now_total)}분)을 추천해요. 하지만 기다림·갈아타기·혼잡까지 따지면 이 길이 덜 힘들어요.`;
+  const closeTxt = ref && Math.abs(ref.p.total - best.p.total) < 1.5 ? '아래 다른 선택지와 차이가 크지 않아요. 편한 쪽으로 가도 괜찮아요.' : '';
+  const why = whyHtml(lead + (ref ? `<small>비교한 길: ${esc(choiceText(ref.r))}</small>` : ''), reasons(best, ref, weather), closeTxt);
   const bestHtml = `<div class="card best">
     <div class="led">
       <div><div class="lab">추천 · 도착</div><div class="num">${b.now_arr}</div></div><div class="sep"></div>
       <div><div class="lab">걸리는 시간</div><div class="num">${r0(b.now_total)}<small>분</small></div></div><div class="sep"></div>
       <div><div class="lab">출발 열차</div><div class="num">${b.now_dep}</div></div>
-      <div class="tagx"><span>갈아타기 ${b.xfer}번</span>${sameApp ? '<span>지도 앱과 같은 길</span>' : '<span class="hot">지도 앱과 다른 길</span>'}</div>
+      <div class="tagx"><span>갈아타기 ${b.xfer}번</span>${sameApp ? '<span title="지도 앱은 시간표상 가장 빠른 길을 추천해요">지도 앱 추천과 같아요</span>' : '<span class="hot" title="지도 앱은 시간표상 가장 빠른 길을 추천해요. 이 길은 덜 힘든 길이에요">지도 앱 추천과 달라요</span>'}</div>
     </div>
+    <div class="choice">${esc(choiceText(b))}</div>
     ${routeMap(b)}
+    ${liveNote(lv)}
     <div class="muted" style="font-size:14.5px">${whenTxt.slice(-5)}에 역에 도착하면 이렇게 가요. 출발이 조금 늦어지면 보통 ${r0(b.p50)}분, 열차를 아슬아슬하게 놓치면 ${r0(b.p90)}분까지 걸려요. <small>(앞으로 30분 동안 1분마다 출발해 본 결과)</small></div>
     ${dirsHtml(b, lv)}
     ${timeline(b, lv)}
-    ${liveNote(lv)}
-    <h3 style="margin-top:18px">왜 이 길인가요?</h3>
-    <ul class="why">${why.map(x => `<li>${x}</li>`).join('')}</ul>
-    ${evidence(b)}
+    ${why}
     ${weekendNote}
   </div>`;
 
@@ -676,14 +730,16 @@ function render() {
     diff.push(dm > 0 ? `지금 출발하면 ${dm}분 더 걸려요` : dm < 0 ? `지금 출발하면 ${-dm}분 빨라요` : '지금 출발하면 걸리는 시간은 같아요');
     if (r.xfer !== b.xfer) diff.push(r.xfer < b.xfer ? `갈아타기 ${b.xfer - r.xfer}번 적어요` : `${r.xfer - b.xfer}번 더 갈아타요`);
     if (r0(r.wait) !== r0(b.wait)) diff.push(r.wait > b.wait ? `${r0(r.wait - b.wait)}분 더 기다려요` : `${r0(b.wait - r.wait)}분 덜 기다려요`);
-    return `<details class="alt"><summary><div class="top"><div class="path" style="font-size:15px">${pathHtml(r)}</div><div class="min">${r0(r.now_total)}분</div></div>
-      <div class="diff">${r.app ? '<span class="pill">지도 앱 선택</span> ' : ''}${diff.join(' · ')} <span class="muted">· 눌러서 자세히</span></div></summary>
+    diff.unshift(`${r.now_arr} 도착`);
+    return `<details class="alt"><summary><div class="top"><div class="altname">${esc(altLabel(r, b))}${r.app ? ' <span class="pill blue">지도 앱 추천</span>' : ''}</div><div class="min">${r0(r.now_total)}분</div></div>
+      <div class="path" style="font-size:14px;margin-top:4px">${pathHtml(r)}</div>
+      <div class="diff">추천 길과 비교: ${diff.join(' · ')} <span class="more">자세히 보기 ▾</span></div></summary>
       <div class="muted" style="margin-top:8px;font-size:14px">${r.now_dep} 출발 → ${r.now_arr} 도착 · 출발이 늦어지면 보통 ${r0(r.p50)}분, 운 나쁘면 ${r0(r.p90)}분</div>${dirsHtml(r, null)}${timeline(r, null)}</details>`;
   }).join('');
 
-  $('result').innerHTML = `${ctx}${bestHtml}${alts ? `<h2 style="margin-top:28px">다른 길</h2>${alts}` : ''}
+  $('result').innerHTML = `${ctx}${bestHtml}<h2 style="margin-top:28px">다른 선택지</h2>${alts ? `<p class="muted" style="margin:-6px 0 4px;font-size:14px">추천 길과 무엇이 다른지 먼저 보여 드려요.</p>${alts}` : `<div class="alt muted">이 출발·도착에는 비교할 만한 다른 길이 없어요. 다른 길은 너무 오래 걸려서 뺐어요.</div>`}
     ${CTX.now ? `<h2 style="margin-top:28px">${esc(CTX.from)}역에 지금 들어오는 열차</h2>${boardHtml(arrName(CTX.from), ARR[CTX.from], null, b.legs[0])}` : ''}
-    <details class="how"><summary>어떻게 계산했나요?</summary>
+    <details class="how"><summary>어떻게 계산했는지 보기</summary>
       <p>출발 시각부터 1분씩 바꿔 30번, <b>공식 시간표</b>에서 실제로 탈 열차를 따라가며 ‘역 도착 → 열차 기다림 → 타고 가기 → 환승 걷기 → 다음 열차’를 계산해요. ‘보통’은 30번의 가운데 값, ‘늦으면’은 10번 중 1번 정도 걸리는 시간이에요.</p>
       <p>덜 힘든 길은 아래 무게로 골라요. 무게는 교통 연구에서 흔히 쓰는 값을 가정해서 썼어요.</p>
       <table>
@@ -719,7 +775,7 @@ function boardHtml(station, data, onlyLines, myLeg) {
   const items = rows.map(r => ({ r, e: estWait(r, station) })).sort((a, b) => (a.e?.med ?? 99) - (b.e?.med ?? 99)).slice(0, 8);
   const mine = r => myLeg && r.line === myLeg.l && String(r.to).includes(myLeg.next) && (!myLeg.exp || r.kind === '급행');
   return `<div class="board"><div class="bh">🚉 ${esc(station)}<small>${esc((data._at || '').slice(11, 16))} 기준</small></div>${staleNote(data)}
-    ${items.length ? items.map(({ r, e }) => `<div class="r${mine(r) ? ' mine' : ''}">${badge(r.line)}<div class="to">${esc(r.end)}행 <span style="color:#8b93a1">· ${esc(String(r.to).match(/(\S+)방면/)?.[1] || '')} 방면</span>${r.kind === '급행' ? '<span class="xp">급행</span>' : ''}${r.last ? '<span class="xp">막차</span>' : ''}${mine(r) ? '<span class="me">내가 탈 방향</span>' : ''}<small>${esc(r.msg)}</small></div>
+    ${items.length ? items.map(({ r, e }) => `<div class="r${mine(r) ? ' mine' : ''}">${badge(r.line)}<div class="to">${esc(r.end)}행 <span style="color:#b4bcc8">· ${esc(String(r.to).match(/(\S+)방면/)?.[1] || '')} 방면</span>${r.kind === '급행' ? '<span class="xp">급행</span>' : ''}${r.last ? '<span class="xp">막차</span>' : ''}${mine(r) ? '<span class="me">내가 탈 방향</span>' : ''}<small>${esc(r.msg)}</small></div>
       <div class="eta">${e ? (e.med < 0.6 ? '곧 도착' : `약 ${r0(e.med)}분`) : '—'}<small>${e && e.p90 > e.med + 0.5 ? `늦으면 ${r0(e.p90)}분` : ''}</small></div></div>`).join('') : '<div class="foot">지금 들어오는 열차 정보가 없어요</div>'}
     <div class="foot">‘약 N분’은 안내 문구를 시범 조사 때의 실제 도착 기록으로 보정한 값이에요.</div></div>`;
 }
