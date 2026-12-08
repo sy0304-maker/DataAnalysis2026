@@ -45,7 +45,7 @@ nf.space_after, nf.line_spacing = Pt(5), Pt(17)
 npp = doc.styles["Normal"].element.get_or_add_pPr()
 for tag in ("w:autoSpaceDE", "w:autoSpaceDN"):
     e = OxmlElement(tag); e.set(qn("w:val"), "0"); npp.append(e)
-set_font(doc.styles["Title"], 24, True)
+set_font(doc.styles["Title"], 22, True)
 set_font(doc.styles["Heading 1"], 15, True, NAVY)
 set_font(doc.styles["Heading 2"], 12, True)
 for n, (b, a) in {"Heading 1": (16, 6), "Heading 2": (10, 3)}.items():
@@ -139,8 +139,8 @@ def IMG(name, caption):
 
 
 # ================= 표지 =================
-doc.add_paragraph(style="Title").add_run("체감 길찾기")
-P("지도 앱이 모르는 변수까지 읽는 서울 지하철 길찾기 · 결과보고서", 12.5, GREY, after=14)
+doc.add_paragraph(style="Title").add_run("체감 시간을 파악하는 서울 지하철 길찾기")
+P("사이트 이름: 체감 길찾기 · 결과보고서", 12.5, GREY, after=14)
 T([["항목", "내용"],
    ["과목", "인공지능을 위한 데이터분석"],
    ["제출일", "2026년 12월 8일"],
@@ -304,6 +304,6 @@ P("마지막으로 칸별 실시간 혼잡 정보가 공개되면 ‘몇 번째 
 
 cp = doc.core_properties
 cp.author = cp.last_modified_by = ""
-cp.title = "체감 길찾기 결과보고서"
+cp.title = "체감 시간을 파악하는 서울 지하철 길찾기"
 doc.save(OUT)
 print("saved", OUT)
