@@ -48,8 +48,8 @@ nav a.on { color: var(--navy); background: var(--navy-soft); font-weight: 700; }
 .led .num small { font-size: 18px; margin-left: 2px; }
 .led .sep { width: 1px; align-self: stretch; background: var(--board-2); }
 .led .tagx { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.led .tagx span { font-size: 12.5px; border: 1px solid #4a505c; border-radius: 99px; padding: 2px 10px; color: #cfd5df; }
-.led .tagx span.hot { border-color: #ff6b62; color: #ff8a82; }
+.led .tagx span { font-size: 14px; font-weight: 700; border: 0; border-radius: 99px; padding: 4px 12px; color: #16233a; background: #e8eef7; }
+.led .tagx span.hot { background: #ffd6d2; color: #a3160c; }
 .best { border: 0; box-shadow: 0 0 0 2px var(--board); }
 /* 노선도 띠 */
 .rmap { overflow-x: auto; padding: 6px 2px 4px; margin: 4px 0 2px; }
@@ -716,7 +716,7 @@ function render() {
       <div><div class="lab">추천 · 도착</div><div class="num">${b.now_arr}</div></div><div class="sep"></div>
       <div><div class="lab">걸리는 시간</div><div class="num">${r0(b.now_total)}<small>분</small></div></div><div class="sep"></div>
       <div><div class="lab">출발 열차</div><div class="num">${b.now_dep}</div></div>
-      <div class="tagx"><span>갈아타기 ${b.xfer}번</span>${sameApp ? '<span title="지도 앱은 시간표상 가장 빠른 길을 추천해요">지도 앱 추천과 같아요</span>' : '<span class="hot" title="지도 앱은 시간표상 가장 빠른 길을 추천해요. 이 길은 덜 힘든 길이에요">지도 앱 추천과 달라요</span>'}</div>
+      <div class="tagx"><span>${b.xfer ? `갈아타기 ${b.xfer}번` : '갈아타지 않아요'}</span>${sameApp ? '<span title="지도 앱은 시간표상 가장 빠른 길을 추천해요">지도 앱 추천과 같아요</span>' : '<span class="hot" title="지도 앱은 시간표상 가장 빠른 길을 추천해요. 이 길은 덜 힘든 길이에요">지도 앱 추천과 달라요</span>'}</div>
     </div>
     <div class="choice">${esc(choiceText(b))}</div>
     ${routeMap(b)}
