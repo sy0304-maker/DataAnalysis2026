@@ -68,7 +68,10 @@ for (line, no, way), evs in _tmp.items():
     evs.sort()
     runs, cur = [], [evs[0]]
     for e in evs[1:]:
-        (runs.append(cur), cur := []) if e[0] - cur[-1][0] > 3 * 3600 else None
+        # 3시간 넘게 비거나, 같은 역을 다시 지나면(2호선 순환선의 다음 바퀴) 새 운행으로 나눔
+        if e[0] - cur[-1][0] > 3 * 3600 or any(e[1] == c[1] for c in cur):
+            runs.append(cur)
+            cur = []
         cur.append(e)
     runs.append(cur)
     for k, run in enumerate(runs):
@@ -185,8 +188,20 @@ def legs_of(path):
 
 
 # ---------- 시간표 따라가기 ----------
-def next_train(line, o, d, t, express_only=False):
-    """t 이후 o 에서 타서 d 에 가는 첫 열차 → (출발, 도착, 열차키, 반대방향 근사 여부)"""
+def expected_min(line, via):
+    """역 사이 공식 시간(중앙값)으로 본 예상 탑승 시간(분)"""
+    return sum(ADJ[(line, a)].get((line, b), 3.0) for a, b in zip(via, via[1:]))
+
+
+# 2호선 순환선: 시간표가 한 바퀴(성수 → … → 뚝섬)마다 열차 번호가 바뀜 → 끝역 다음은 첫 역에서 출발하는 다음 바퀴로 이어 봄
+LOOP_NEXT = {}
+for _k, _tr in TRAINS.items():
+    if _k[0] == "1002" and len(_tr["seq"]) >= 40:
+        LOOP_NEXT[_tr["seq"][-1]] = _tr["seq"][0]
+
+
+def _forward(line, o, d, t, express_only, ok):
+    """t 이후 o 에서 정방향(받은 방향)으로 d 까지 → (출발, 도착, 열차키)"""
     deps = DEPS.get((line, o), [])
     i = bisect.bisect_left(deps, (t, ("",)))
     for dep, key in deps[i:i + 400]:
@@ -195,16 +210,48 @@ def next_train(line, o, d, t, express_only=False):
             continue
         s = tr["s"]
         if d in s and s[d][0] > dep:
-            return dep, s[d][0], key, False
-    # 반대 방향: o 를 지나는 열차 중 d 를 먼저 지난 열차 → 시간 간격을 거꾸로 씀
-    for dep, key in deps[i:i + 400]:
-        tr = TRAINS[key]
-        if express_only and not tr["x"]:
+            if ok(s[d][0] - dep):
+                return dep, s[d][0], key
             continue
-        s = tr["s"]
-        if d in s and s[d][1] < s[o][0]:
-            return dep, dep + (s[o][0] - s[d][1]), key, True
+        end = tr["seq"][-1]
+        if line == "1002" and end in LOOP_NEXT and d not in tr["seq"][tr["seq"].index(o):]:
+            first, t_end = LOOP_NEXT[end], s[end][0]
+            nd = DEPS.get((line, first), [])
+            j = bisect.bisect_left(nd, (t_end, ("",)))
+            for dep2, key2 in nd[j:j + 5]:
+                s2 = TRAINS[key2]["s"]
+                if TRAINS[key2]["seq"][0] == first and d in s2 and dep2 - t_end <= 15 * 60:
+                    if ok(s2[d][0] - dep):
+                        return dep, s2[d][0], key
+                    break
     return None
+
+
+def expected_min(line, via):
+    """역 사이 공식 시간(중앙값)으로 본 예상 탑승 시간(분)"""
+    return sum(ADJ[(line, a)].get((line, b), 3.0) for a, b in zip(via, via[1:]))
+
+
+def next_train(line, o, d, t, express_only=False, max_sec=None):
+    """t 이후 o 에서 타서 d 에 가는 첫 열차 → (출발, 도착, 열차키, 반대방향 근사 여부)
+    max_sec: 이보다 오래 걸리는 열차는 버림 (순환선에서 한 바퀴 돌아오는 열차를 잘못 잡지 않게)"""
+    ok = (lambda x: 0 < x <= max_sec) if max_sec else (lambda x: x > 0)
+    f = _forward(line, o, d, t, express_only, ok)
+    f = f + (False,) if f else None
+    # 반대 방향(시간표를 받지 않은 방향): o 의 열차 출발 간격을 쓰고, 걸리는 시간은 d→o 정방향 시간을 거꾸로 씀
+    deps = DEPS.get((line, o), [])
+    i = bisect.bisect_left(deps, (t, ("",)))
+    for dep, key in deps[i:i + 400]:
+        if express_only and not TRAINS[key]["x"]:
+            continue
+        back = _forward(line, d, o, dep - (max_sec or 3600), express_only, ok)
+        if back:
+            r = (dep, dep + (back[1] - back[0]), key, True)
+            # 정방향 열차를 찾았으면 그대로 (시간표를 받은 방향이 더 정확). 2호선은 순환선이라 더 일찍 도착하는 쪽
+            if not f or (line == "1002" and r[1] < f[1]):
+                return r
+        break
+    return f
 
 
 def follow(legs, walks, t0, exp_flags):
@@ -212,7 +259,9 @@ def follow(legs, walks, t0, exp_flags):
     for i, lg in enumerate(legs):
         if i:
             t += walks[i - 1] * 60
-        nt = next_train(lg["l"], lg["o"], lg["d"], t, exp_flags[i])
+        ex = expected_min(lg["l"], lg["via"])
+        lim = (ex * 1.15 + 3 if lg["l"] == "1002" else ex * 1.4 + 6) * 60    # 2호선은 반대쪽으로 도는 열차를 막으려고 더 엄격하게
+        nt = next_train(lg["l"], lg["o"], lg["d"], t, exp_flags[i], lim)
         if not nt:
             return None
         dep, arr, key, rev = nt
