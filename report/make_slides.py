@@ -9,7 +9,7 @@ from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 SC = ROOT / "report" / "screens" / "final"
-OUT = ROOT / "report" / "발표자료_수정2.pptx"
+OUT = ROOT / "report" / "발표자료_수정3.pptx"
 FONT = "Pretendard"
 TITLE = "체감 시간을 파악하는 서울 지하철 길찾기"
 REPO = "github.com/sy0304-maker/DataAnalysis2026"
@@ -116,9 +116,8 @@ def bullets(sl, x, y, w, h, head, items, fill, head_color=INK):
 
 # ---------- 표지 ----------
 sl = prs.slides.add_slide(BLANK)
-text(sl, 0.6, 2.35, 6.4, 2.0, ["체감 시간을 파악하는", "서울 지하철 길찾기"], 40, bold=True, space=0, ls=1.15)
-text(sl, 0.6, 4.25, 6.2, 0.6, "빠른 길보다 덜 힘든 길을 찾아 주는 사이트", 19, GREY)
-pic(sl, "s_main", 7.3, 0.9, 5.45, 5.7)
+text(sl, 0.6, 2.7, 12.1, 1.1, TITLE, 44, bold=True, align=PP_ALIGN.CENTER)
+text(sl, 0.6, 3.95, 12.1, 0.6, "빠른 길보다 덜 힘든 길을 찾아 주는 사이트", 20, GREY, align=PP_ALIGN.CENTER)
 
 # ---------- 문제 상황 ----------
 sl = content("아이디어를 얻은 문제 상황",
