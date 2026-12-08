@@ -198,7 +198,22 @@ details.how td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vert
 .err { color: var(--red); }
 .stale { color: #a06a00; font-size: 13px; margin-bottom: 8px; }
 .loading { color: var(--ink-3); padding: 20px 0; }
-footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 13px; color: var(--ink-3); }
+footer { border-top: 1px solid var(--line); padding: 28px 0 48px; font-size: 14px; color: var(--ink-2); background: var(--soft); }
+.fgrid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; }
+@media (max-width: 720px) { .fgrid { grid-template-columns: 1fr; } }
+footer h4 { font-size: 13px; color: var(--ink-3); margin: 0 0 10px; letter-spacing: .02em; }
+footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+footer li { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+footer li b { color: var(--ink); }
+#linesNote { margin-bottom: 12px; }
+.meter { margin-bottom: 12px; }
+.meter .mt { display: flex; justify-content: space-between; font-size: 13.5px; }
+.meter .mb { height: 8px; background: #e2e5ea; border-radius: 4px; margin-top: 4px; overflow: hidden; }
+.meter .mb i { display: block; height: 100%; border-radius: 4px; background: var(--navy); }
+.legend2 { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 14px; color: var(--ink-2); margin: 14px 0 8px; }
+.legend2 .lg-bar { display: inline-block; width: 26px; height: 8px; border-radius: 4px; background: var(--ink-3); margin-right: 6px; vertical-align: 1px; }
+.legend2 .lg-tick { display: inline-block; width: 2px; height: 14px; background: var(--ink); margin: 0 8px 0 4px; vertical-align: -2px; }
+.tips { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
 </style>
 </head>
 <body>
@@ -263,7 +278,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 13p
     <h1>운행 현황</h1>
     <p class="lead">지금 노선 위를 달리는 열차 수를 공식 시간표상 운행해야 할 열차 수와 비교해요. 열차가 적으면 그만큼 오래 기다려요.</p>
     <div class="card" id="lines"><div class="loading">불러오는 중…</div></div>
-    <p class="muted" id="linesNote" style="font-size:13.5px"></p>
+    <div id="linesNote"></div>
   </section>
 
   <!-- 뉴스 -->
@@ -274,9 +289,14 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 13p
   </section>
 </main>
 
-<footer><div class="wrap">
-  데이터: 서울 열린데이터광장(지하철 시간표·실시간 도착·열차 위치·실시간 도시데이터), 서울교통공사(칸 혼잡도·환승 거리), Google 뉴스(기사 제목, 원문은 각 언론사), 직접 한 시범 조사(2026-11-16~24 평일).
-  <span id="usage"></span>
+<footer><div class="wrap fgrid">
+  <div><h4>쓰는 데이터</h4><ul>
+    <li><b>서울 열린데이터광장</b>지하철 시간표 · 실시간 도착 · 열차 위치 · 실시간 도시데이터</li>
+    <li><b>서울교통공사</b>칸 혼잡도 · 환승 거리</li>
+    <li><b>Google 뉴스</b>기사 제목 (원문은 각 언론사)</li>
+    <li><b>시범 조사</b>2026-11-16~24 평일 직접 수집 · 참고용</li>
+  </ul></div>
+  <div><h4>오늘 API 사용량</h4><div id="usage"></div><div class="muted" style="font-size:13px">하루 한도를 넘지 않도록 900회가 되면 새로 부르지 않고 저장해 둔 정보를 보여 줘요.</div></div>
 </div></footer>
 
 <script>
@@ -338,7 +358,8 @@ $('btnRefresh').onclick = () => { $('cd').textContent = '불러오는 중…'; r
 async function drawUsage() {
   const u = await api('/api/usage');
   if (!u?.items) return;
-  $('usage').textContent = ' 오늘 API 사용: ' + u.items.filter(x => x.limit).map(x => `${x.name} ${x.used}/${x.limit.toLocaleString()}회`).join(', ') + ' (하루 한도를 넘지 않게 900회에서 멈춰요)';
+  $('usage').innerHTML = u.items.filter(x => x.limit).map(x => `<div class="meter"><div class="mt"><span>${esc(x.name)}</span><span><b>${x.used}</b> / ${x.limit.toLocaleString()}회</span></div>
+    <div class="mb"><i style="width:${Math.min(100, x.used / x.limit * 100)}%;${x.used >= x.stop * 0.8 ? 'background:var(--red)' : ''}"></i></div></div>`).join('');
 }
 
 // ---------- 길찾기 ----------
@@ -704,7 +725,12 @@ function drawLines() {
       <div class="tr"><i style="width:${l.now / mx * 100}%;background:${col}"></i>${l.sched ? `<b style="left:${l.sched / mx * 100}%"></b>` : ''}</div>
       <div class="pc">${word}<br><small class="muted">${l.now}대${l.sched ? ` / 시간표 ${l.sched}대` : ''}</small></div></div>`;
   }).join('');
-  $('linesNote').innerHTML = `${esc((d._at || '').slice(11, 16))} 기준. 검은 선은 공식 시간표(평일)상 지금 운행 중이어야 할 열차 수예요. 실시간 수에는 종착역에서 대기 중인 열차도 들어가서 평소엔 시간표보다 10% 정도 많게 나와요. 시간표의 90% 아래면 ‘평소보다 적음’으로 표시해요. 경의중앙선은 공식 시간표가 제공되지 않아요.`;
+  $('linesNote').innerHTML = `<div class="legend2"><span><i class="lg-bar"></i>지금 달리는 열차</span><span><i class="lg-tick"></i>시간표상 지금 있어야 할 열차</span><span class="muted">${esc((d._at || '').slice(11, 16))} 기준 · 평일 시간표</span></div>
+    <ul class="tips">
+      <li>평소에도 실시간 수가 시간표보다 10% 정도 많아요. 종착역에서 기다리는 열차까지 세기 때문이에요.</li>
+      <li>시간표의 90%보다 적으면 <b>평소보다 적음</b>으로 표시하고, 길찾기에서 기다리는 시간을 늘려 계산해요.</li>
+      <li>경의중앙선은 공식 시간표가 없어 비교하지 않아요.</li>
+    </ul>`;
 }
 
 // ---------- 뉴스 + 경고 ----------
